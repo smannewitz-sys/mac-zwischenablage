@@ -52,7 +52,7 @@ Nach dem Start erscheint oben rechts in der Menüleiste ein kleines Klemmbrett-S
 | 5 | Klicke auf eine Zeile (oder drücke bei offener Liste die Zahl 1–0). Wechsle in ein Textfeld und drücke ⌘V. | Der gewählte Text wird eingefügt. |
 | 6 | Klicke bei einem Eintrag auf die Stecknadel. | Er steht oben und bleibt, auch wenn du viele neue Texte kopierst. |
 | 7 | Versuche, 6 Einträge anzupinnen. | Beim 6. erscheint der Hinweis „Höchstens 5 Pins“. |
-| 8 | Kopiere ein Passwort aus der Passwörter-App oder deinem Passwortmanager. | **Bitte notieren**, ob es in der Liste erscheint (es sollte nicht). |
+| 8 | Kopiere ein Passwort aus der App „Passwörter“ oder deinem Passwortmanager. Öffne TenClip. | Es steht als `••••••••` mit Schlüssel-Symbol oben, ohne Stecknadel. Nach 60 Sekunden ist es aus TenClip verschwunden, und ⌘V fügt nichts mehr ein (sofern du nichts anderes kopiert hast). Nach Beenden und Neustart ist es nicht da. |
 | 9 | Beende TenClip („Beenden“ unten rechts) und starte es neu. | Pins und Verlauf sind noch da. |
 | 10 | Drücke ⌥⌘V in einer App. | In M2 passiert noch nichts (kommt in M3). **Bitte notieren**, ob ⌥⌘V in deinen Apps schon etwas anderes tut. |
 | 11 | Öffne Spotlight (⌘Leertaste) und schaue, ob es dort einen Zwischenablage-Verlauf gibt. | **Bitte notieren**, was du siehst. Hilft uns, nichts doppelt zu bauen. |

@@ -99,15 +99,22 @@ private struct ClipRow: View {
             .keyboardShortcut(KeyEquivalent(Character(key)), modifiers: [])
             .accessibilityLabel("Eintrag \(key): \(preview)")
 
-            Button {
-                model.togglePin(item)
-            } label: {
-                Image(systemName: item.isPinned ? "pin.fill" : "pin")
+            if item.isSensitive {
+                Image(systemName: "key.fill")
+                    .foregroundStyle(.secondary)
+                    .help("Passwort: wird nicht gespeichert und nach \(Int(ClipHistory.sensitiveLifetime)) Sekunden gelöscht")
+                    .accessibilityLabel("Passwort")
+            } else {
+                Button {
+                    model.togglePin(item)
+                } label: {
+                    Image(systemName: item.isPinned ? "pin.fill" : "pin")
+                }
+                .buttonStyle(.borderless)
+                .help(item.isPinned ? "Lösen" : "Anpinnen")
+                .accessibilityLabel(item.isPinned ? "Lösen" : "Anpinnen")
+                .opacity(item.isPinned || hovering ? 1 : 0.3)
             }
-            .buttonStyle(.borderless)
-            .help(item.isPinned ? "Lösen" : "Anpinnen")
-            .accessibilityLabel(item.isPinned ? "Lösen" : "Anpinnen")
-            .opacity(item.isPinned || hovering ? 1 : 0.3)
 
             Button {
                 model.delete(item)
@@ -126,7 +133,10 @@ private struct ClipRow: View {
     }
 
     private var preview: String {
-        item.text
+        if item.isSensitive {
+            return "•••••••• (Passwort, verschwindet nach \(Int(ClipHistory.sensitiveLifetime)) s)"
+        }
+        return item.text
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .replacingOccurrences(of: "\n", with: " ⏎ ")
     }
