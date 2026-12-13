@@ -61,7 +61,7 @@ Nach dem Start erscheint oben rechts in der Menüleiste ein kleines Klemmbrett-S
 
 **Einmalig: „Direkt einfügen“ erlauben.** Damit TenClip den Text selbst an der Cursorstelle einfügen kann, braucht es die Freigabe „Bedienungshilfen“. Ohne sie funktioniert alles auch, nur musst du nach der Auswahl selbst ⌘V drücken.
 
-1. Beim ersten Einfügen (oder im TenClip-Menü über **Einschalten**) zeigt macOS eine Abfrage. Klicke dort auf **Systemeinstellungen öffnen**.
+1. Beim ersten Einfügen (oder im TenClip-Menü über **Einschalten**) zeigt macOS eine Abfrage. Klicke dort auf den Knopf, der die Systemeinstellungen öffnet.
 2. Es öffnet sich **Datenschutz & Sicherheit → Bedienungshilfen**. Schalte den Schalter neben **TenClip** ein und bestätige mit Passwort oder Touch ID.
 3. Fertig. Im TenClip-Menü verschwindet der Hinweis „Direkt einfügen ist aus“ (Menü einmal schließen und neu öffnen).
 
