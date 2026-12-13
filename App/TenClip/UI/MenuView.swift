@@ -109,6 +109,7 @@ private struct ClipRow: View {
                         .font(.system(.body, design: .monospaced))
                         .foregroundStyle(.secondary)
                         .frame(width: 14)
+                    ClipThumbnail(item: item, model: model)
                     Text(preview)
                         .lineLimit(2)
                         .truncationMode(.tail)
