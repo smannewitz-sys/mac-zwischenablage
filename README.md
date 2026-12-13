@@ -5,20 +5,28 @@ Eine kleine Menüleisten-App für macOS: Sie merkt sich die letzten **10** Dinge
 - Alles bleibt lokal auf deinem Mac, keine Cloud, kein Tracking.
 - Als Passwort markierte Inhalte werden nicht aufgenommen.
 
-**Status:** Phase 1, Konzeption. Noch kein App-Code.
+**Status:** Meilenstein M2: erste Version für Texte. Menüleisten-Liste mit 10 Plätzen, Pins (max. 5), Passwortfilter, Speicherung. Die Tastenkombination ⌥⌘V und direktes Einfügen kommen in M3.
+
+**Ausprobieren:** [Anleitung zum Testen](docs/TESTEN.md)
 
 ## Dokumente
 - [Konzept](docs/KONZEPT.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Datenschutz](docs/DATENSCHUTZ.md)
 - [Entscheidungen](docs/ENTSCHEIDUNGEN.md)
+- [Technik-Check M1](docs/TECHNIK-CHECK.md)
+- [Testen auf dem Mac](docs/TESTEN.md)
 
 ## Struktur
 ```
-docs/      Konzept, Roadmap, Datenschutz, Entscheidungen
-App/       Xcode-Projekt (ab Meilenstein M2)
-Tests/     Tests der Verlaufslogik (ab M2)
-.github/   Vorlagen für Issues, später CI
+Package.swift          Bauplan (Swift Package, öffnet sich auch in Xcode)
+App/Core/              Logik ohne Oberfläche: Verlauf, Pins, Passwortfilter, Speicherung
+App/TenClip/           Menüleisten-App (SwiftUI)
+App/Resources/         Info.plist
+Tests/                 automatische Tests der Logik
+scripts/build-app.sh   baut TenClip.app
+docs/                  Konzept, Roadmap, Datenschutz, Entscheidungen, Tests
+.github/workflows/     automatischer Build und Tests auf einem Mac bei GitHub
 ```
 
 ## Lizenz

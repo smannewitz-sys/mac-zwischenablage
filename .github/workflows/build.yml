@@ -9,7 +9,7 @@ jobs:
   build:
     runs-on: macos-26
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
 
       - name: Versionen anzeigen
         run: |
@@ -26,7 +26,7 @@ jobs:
       - name: App einpacken
         run: ditto -c -k --keepParent build/TenClip.app build/TenClip.zip
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: TenClip
           path: build/TenClip.zip
