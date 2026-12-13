@@ -5,8 +5,10 @@ struct TenClipApp: App {
     @StateObject private var model = AppModel()
 
     var body: some Scene {
-        MenuBarExtra("TenClip", systemImage: "list.clipboard") {
+        MenuBarExtra {
             MenuView(model: model)
+        } label: {
+            MenuBarIcon()
         }
         .menuBarExtraStyle(.window)
     }
