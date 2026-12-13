@@ -71,7 +71,18 @@ Nach dem Start erscheint oben rechts in der Menüleiste ein kleines Klemmbrett-S
 3. Im Ordner **Programme** nur eine TenClip behalten, Name genau **TenClip** (Kopien wie „TenClip-2“ löschen).
 4. TenClip starten, ⌥⌘V, Eintrag wählen, Freigabe neu erteilen.
 
-Seit der festen Signatur im automatischen Build (sofern eingerichtet) bleibt die Freigabe bei Updates erhalten. Im Build-Protokoll steht dann bei „App bauen“ `Authority=TenClip Self-Signed Code Signing` statt `Signature=adhoc`.
+**Feste Signatur einrichten (einmalig, ca. 5 Minuten).** Danach bleibt die Freigabe bei Updates erhalten:
+1. TenClip beenden.
+2. Auf <https://github.com/smannewitz-sys/mac-zwischenablage> den grünen Knopf **Code → Download ZIP**, in **Downloads** per Doppelklick entpacken.
+3. Terminal öffnen und eingeben (↩ nach jeder Zeile):
+   ```
+   cd ~/Downloads/mac-zwischenablage-main
+   bash scripts/create-signing-cert.sh
+   ```
+4. Das Skript erstellt ein Zertifikat nur für TenClip, legt nacheinander zwei Werte in die Zwischenablage und öffnet jeweils die GitHub-Seite zum Anlegen eines Secrets. Dort Name eintippen, Wert mit ⌘V einfügen, **Add secret**. Am Ende leert das Skript die Zwischenablage und löscht die Zertifikatsdateien.
+5. Danach einmal neu bauen lassen (oder auf die nächste Änderung warten), die neue App laden und die Freigabe ein letztes Mal wie oben neu erteilen.
+
+ Im Build-Protokoll steht dann bei „App bauen“ `Authority=TenClip Self-Signed Code Signing` statt `Signature=adhoc`.
 
 | # | Test | Erwartung |
 |---|---|---|
