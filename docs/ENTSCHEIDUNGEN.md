@@ -2,7 +2,7 @@
 
 | Datum | Thema | Entscheidung |
 |---|---|---|
-| 13.12.2026 | Tastenkombination | ⌥⌘V (in den Einstellungen änderbar) |
+| 13.12.2026 | Tastenkombination | ⌥⌘V, vorerst fest eingestellt (nicht änderbar). Ursprünglich als „in den Einstellungen änderbar“ geplant; Stephan am 13.12.2026: „erstmal fest“ |
 | 13.12.2026 | Pins und Limit | Variante A: 10 Plätze insgesamt, höchstens 5 davon angepinnt |
 | 13.12.2026 | Verbreitung | öffentlich über GitHub (kein Mac App Store geplant) |
 | 13.12.2026 | Testgerät | Mac mit Apple-Chip, aktuelles macOS |

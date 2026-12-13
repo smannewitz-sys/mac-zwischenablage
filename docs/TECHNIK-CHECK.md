@@ -29,7 +29,7 @@ Was sich ohne deinen Mac klären ließ, ist hier mit Quelle festgehalten. Die Pu
 
 ## 4. Noch offen (bewusst später)
 
-- Globale Tastenkombination ⌥⌘V: in M3 ohne Zusatzbibliothek über Apples Carbon-Schnittstelle `RegisterEventHotKey` umgesetzt (braucht keine Berechtigung). Die Bibliothek KeyboardShortcuts aus dem Konzept kommt erst in M5 dazu, wenn die Kombination änderbar wird. Ist ⌥⌘V belegt, zeigt das TenClip-Menü einen Hinweis.
+- Globale Tastenkombination ⌥⌘V: in M3 ohne Zusatzbibliothek über Apples Carbon-Schnittstelle `RegisterEventHotKey` umgesetzt (braucht keine Berechtigung). Die Bibliothek KeyboardShortcuts aus dem Konzept kommt erst dazu, falls die Kombination später änderbar werden soll (vorerst fest, siehe ENTSCHEIDUNGEN.md). Ist ⌥⌘V belegt, zeigt das TenClip-Menü einen Hinweis.
 - Direktes Einfügen: simuliertes ⌘V (`CGEvent`), braucht die Freigabe „Bedienungshilfen“ (siehe KONZEPT.md 2.4).
 - Zwischenablage-Verlauf in Spotlight: TESTEN.md, Fall 11.
 - Signatur/Notarisierung: Version 1.0 (Release v1.0.0, 13.12.2026) ist mit einem eigenen Zertifikat signiert, falls es als Secret hinterlegt ist, sonst „ad hoc“ (`.github/workflows/release.yml`, Schritt „Signatur-Zertifikat laden“), aber nicht von Apple notarisiert. Darum der einmalige Terminal-Befehl bzw. „Dennoch öffnen“ beim ersten Start (TESTEN.md, Weg A). Notarisierung braucht ein Apple-Entwicklerkonto und ist weiter offen.
