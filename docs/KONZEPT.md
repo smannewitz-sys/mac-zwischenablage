@@ -76,7 +76,7 @@ Ein einziges Fenster mit drei Punkten: Tastenkombination zeigen, Berechtigung f�
 ## 3. Datenschutz und Sicherheit
 
 - **Alles bleibt lokal** auf dem Mac. Keine Cloud, kein Server, keine Analyse-/Tracking-Bibliotheken, keine Netzwerkverbindungen.
-- Speicherort: der App-Ordner unter `~/Library/Application Support/TenClip/`. Nur Pins und der aktuelle Verlauf (max. 10) werden gespeichert; Gelöschtes wird sofort von der Platte entfernt.
+- Speicherort: der App-Ordner unter `~/Library/Application Support/TenClip/`. Nur Pins und der aktuelle Verlauf (max. 10) werden gespeichert: Texte und Dateipfade in `history.json`, Bilder als PNG in `images/`. Dateien aus dem Finder werden nicht kopiert, nur ihr Pfad. Fällt ein Eintrag raus oder wird gelöscht, wird seine Bilddatei sofort entfernt.
 - **Passwörter (geändert am 13.12.2026 auf Stephans Vorschlag):** Passwörter werden nicht mehr komplett ignoriert, sondern kurz und sicher behandelt:
   - in der Liste nur als `••••••••` sichtbar, mit Schlüssel-Symbol
   - **nie gespeichert** (auch nicht über einen Neustart), **nicht anpinnbar**

@@ -5,7 +5,7 @@ Eine kleine Menüleisten-App für macOS: Sie merkt sich die letzten **10** Dinge
 - Alles bleibt lokal auf deinem Mac, keine Cloud, kein Tracking.
 - Als Passwort markierte Inhalte werden nicht aufgenommen.
 
-**Status:** Meilenstein M3: Texte. ⌥⌘V öffnet das Schnellfenster, eine Zahl fügt direkt ein. 10 Plätze, Pins (max. 5), Passwortschutz, Speicherung. Bilder und Dateien kommen in M4.
+**Status:** Meilenstein M4: Texte, Bilder (z. B. Screenshots) und Dateien. ⌥⌘V öffnet das Schnellfenster, eine Zahl fügt direkt ein. 10 Plätze, Pins (max. 5), Passwortschutz, Speicherung. Als Nächstes: Feinschliff (M5).
 
 **Ausprobieren:** [Anleitung zum Testen](docs/TESTEN.md)
 
@@ -20,7 +20,7 @@ Eine kleine Menüleisten-App für macOS: Sie merkt sich die letzten **10** Dinge
 ## Struktur
 ```
 Package.swift          Bauplan (Swift Package, öffnet sich auch in Xcode)
-App/Core/              Logik ohne Oberfläche: Verlauf, Pins, Passwortfilter, Speicherung
+App/Core/              Logik ohne Oberfläche: Verlauf, Pins, Passwortfilter, Speicherung (Text, Bilder, Dateien)
 App/TenClip/           Menüleisten-App (SwiftUI)
 App/Resources/         Info.plist
 Tests/                 automatische Tests der Logik
