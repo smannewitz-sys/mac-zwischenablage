@@ -7,11 +7,12 @@ import TenClipCore
 @MainActor
 final class ClipboardWatcher {
     private let pasteboard = NSPasteboard.general
-    private let onText: (String) -> Void
+    private let onText: (String, Bool) -> Void
     private var lastChangeCount: Int
     private var timer: Timer?
 
-    init(onText: @escaping (String) -> Void) {
+    /// `onText(text, isSensitive)` wird bei jedem neu kopierten Text aufgerufen.
+    init(onText: @escaping (String, Bool) -> Void) {
         self.onText = onText
         self.lastChangeCount = NSPasteboard.general.changeCount
     }
@@ -26,10 +27,24 @@ final class ClipboardWatcher {
         self.timer = timer
     }
 
+    /// Aktueller Änderungszähler der Zwischenablage.
+    var changeCount: Int { pasteboard.changeCount }
+
     /// Schreibt Text in die Zwischenablage, ohne dass er als „neu kopiert“ erkannt wird.
-    func write(_ text: String) {
+    /// Vertrauliches wird mit der Markierung `org.nspasteboard.ConcealedType` versehen,
+    /// damit auch andere Zwischenablage-Apps es als Passwort erkennen.
+    func write(_ text: String, sensitive: Bool = false) {
         pasteboard.clearContents()
         pasteboard.setString(text, forType: .string)
+        if sensitive {
+            pasteboard.setString("", forType: NSPasteboard.PasteboardType("org.nspasteboard.ConcealedType"))
+        }
+        lastChangeCount = pasteboard.changeCount
+    }
+
+    /// Leert die Zwischenablage, ohne dass das als neuer Inhalt zählt.
+    func clear() {
+        pasteboard.clearContents()
         lastChangeCount = pasteboard.changeCount
     }
 
@@ -39,8 +54,11 @@ final class ClipboardWatcher {
         lastChangeCount = count
 
         let types = (pasteboard.types ?? []).map(\.rawValue)
-        guard !PasteboardFilter.shouldIgnore(types: types) else { return }
+        // Die App im Vordergrund ist (fast immer) die, aus der kopiert wurde.
+        let sourceApp = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
+        let decision = PasteboardFilter.decide(types: types, sourceApp: sourceApp)
+        guard decision != .ignore else { return }
         guard let text = pasteboard.string(forType: .string) else { return }
-        onText(text)
+        onText(text, decision == .sensitive)
     }
 }

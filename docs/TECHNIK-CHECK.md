@@ -29,6 +29,7 @@ Was sich ohne deinen Mac klären ließ, ist hier mit Quelle festgehalten. Die Pu
 
 ## 4. Noch offen (bewusst später)
 
-- Globale Tastenkombination ⌥⌘V und Schnellfenster: M3. Konfliktprüfung jetzt schon per TESTEN.md, Fall 10.
+- Globale Tastenkombination ⌥⌘V: in M3 ohne Zusatzbibliothek über Apples Carbon-Schnittstelle `RegisterEventHotKey` umgesetzt (braucht keine Berechtigung). Die Bibliothek KeyboardShortcuts aus dem Konzept kommt erst in M5 dazu, wenn die Kombination änderbar wird. Ist ⌥⌘V belegt, zeigt das TenClip-Menü einen Hinweis.
+- Direktes Einfügen: simuliertes ⌘V (`CGEvent`), braucht die Freigabe „Bedienungshilfen“ (siehe KONZEPT.md 2.4).
 - Zwischenablage-Verlauf in Spotlight: TESTEN.md, Fall 11.
 - Signatur/Notarisierung: M6. Bis dahin ist die App nur „ad hoc“ signiert, darum der Schritt „Dennoch öffnen“ beim ersten Start.

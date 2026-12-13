@@ -1,4 +1,4 @@
-# TenClip auf dem eigenen Mac testen (Stand M2, nur Text)
+# TenClip auf dem eigenen Mac testen (Stand M3: Texte, Schnellfenster ⌥⌘V)
 
 Du brauchst **kein Xcode** und musst nichts programmieren. Es gibt zwei Wege. Weg A ist der einfachste.
 
@@ -11,11 +11,17 @@ GitHub baut die App bei jeder Änderung automatisch auf einem Mac in der Cloud u
 3. Scrolle auf der Seite nach unten zu **Artifacts** und klicke auf **TenClip**. Eine ZIP-Datei wird geladen.
 4. Öffne den Ordner **Downloads** im Finder. Doppelklicke die ZIP-Datei(en), bis ein Symbol **TenClip** (die App) erscheint. Es kann sein, dass du zweimal entpacken musst (ZIP in ZIP).
 5. Ziehe **TenClip** in den Ordner **Programme**.
-6. Doppelklicke TenClip. Weil die App noch nicht mit einem Apple-Entwicklerkonto signiert ist, meldet macOS beim ersten Start, dass sie nicht geöffnet werden kann. Das ist erwartet. So erlaubst du sie einmalig:
-   - Klicke in der Meldung auf **Fertig** (nicht „In den Papierkorb“).
-   - Öffne  → **Systemeinstellungen** → **Datenschutz & Sicherheit**.
-   - Scrolle nach unten zum Bereich **Sicherheit**. Dort steht ein Hinweis zu TenClip mit dem Knopf **Dennoch öffnen** (englisch „Open Anyway“). Klicke ihn und bestätige mit deinem Mac-Passwort.
-   - Quelle für diesen Ablauf: [Apple Mac-Benutzerhandbuch, „Open a Mac app from an unknown developer“](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unidentified-developer-mh40616/mac). Laut Apple ist der Knopf etwa eine Stunde nach dem Öffnungsversuch verfügbar.
+6. Doppelklicke TenClip. macOS meldet jetzt, dass die App nicht geöffnet werden kann (sinngemäß: aus dem Internet geladen, Apple konnte sie nicht prüfen). **Das ist erwartet**, weil TenClip noch nicht mit einem Apple-Entwicklerkonto signiert ist (kommt in M6). So erlaubst du sie einmalig:
+   1. Klicke in der Meldung auf **Fertig**. Wichtig: **nicht** „In den Papierkorb legen“.
+   2. Öffne  (Apfel oben links) → **Systemeinstellungen** → in der linken Spalte **Datenschutz & Sicherheit**.
+   3. Scrolle rechts **ganz nach unten** bis zum Abschnitt **Sicherheit**. Dort steht ein Satz zu „TenClip“ mit einem Knopf daneben. Klicke ihn.
+   4. In der folgenden Rückfrage wählst du **Dennoch öffnen** (englisch „Open Anyway“).
+   5. Gib dein Mac-Passwort ein (oder Touch ID) und bestätige mit **OK**.
+   - Siehst du den Knopf nicht: Der Knopf erscheint nur, **nachdem** du die App einmal zu öffnen versucht hast, und laut Apple nur für etwa eine Stunde. Also: TenClip noch einmal doppelklicken, „Fertig“, dann sofort Schritt 2 bis 5.
+   - Quelle: [Apple Mac-Benutzerhandbuch, „Open a Mac app from an unknown developer“](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unidentified-developer-mh40616/mac).
+   - Das musst du nur beim ersten Start machen. Danach startet TenClip normal.
+7. **Klappt es trotzdem nicht?** Nimm Weg B. Eine App, die du selbst im Terminal baust, ist nicht als „aus dem Internet geladen“ markiert, und die Sperre kommt gar nicht erst. Gatekeeper prüft nämlich die Markierung, die Browser an heruntergeladene Dateien hängen ([Eclectic Light, 11.08.2026](https://eclecticlight.co/2026/08/11/how-can-you-run-code-that-hasnt-been-notarised/); [Apple Community](https://discussions-cn-prz.apple.com/thread/256200611)).
+   - Bitte **nicht** den Schutz von macOS ganz ausschalten (z. B. „Apps erlauben von: Überall“). Der Autor der eben genannten Quelle rät ebenfalls davon ab, diese Markierung pauschal zu entfernen.
 
 ## Weg B: Selbst bauen im Terminal (optional)
 
@@ -23,15 +29,15 @@ Nur nötig, wenn Weg A nicht klappt.
 
 1. Öffne das Programm **Terminal** (Spotlight: ⌘Leertaste, „Terminal“ tippen, ↩).
 2. Falls noch nie geschehen, installiere Apples Entwicklerwerkzeuge (kostenlos, einmalig): `xcode-select --install` eingeben, ↩ drücken und dem Fenster folgen.
-3. Repo laden und bauen (Zeile für Zeile einfügen, jeweils ↩):
+3. Quellcode laden: Öffne <https://github.com/smannewitz-sys/mac-zwischenablage> im Browser (angemeldet), klicke den grünen Knopf **Code** → **Download ZIP**. Im Ordner **Downloads** per Doppelklick entpacken. Es entsteht der Ordner `mac-zwischenablage-main`.
+4. Bauen (im Terminal Zeile für Zeile einfügen, jeweils ↩):
    ```
-   git clone https://github.com/smannewitz-sys/mac-zwischenablage.git
-   cd mac-zwischenablage
-   git checkout claude/project-thread-d1rm4o
+   cd ~/Downloads/mac-zwischenablage-main
    ./scripts/build-app.sh
    open build
    ```
-4. Im geöffneten Ordner liegt **TenClip**. In **Programme** ziehen und starten.
+   Der Bau dauert beim ersten Mal ein bis zwei Minuten. Am Ende steht `Fertig: build/TenClip.app`.
+5. Im geöffneten Ordner liegt **TenClip**. In **Programme** ziehen und starten. Weil die App auf deinem Mac entstanden ist und nicht heruntergeladen wurde, kommt die Sperre aus Weg A hier nicht.
 
 ## Was du ausprobieren solltest (Checkliste)
 
@@ -43,12 +49,33 @@ Nach dem Start erscheint oben rechts in der Menüleiste ein kleines Klemmbrett-S
 | 2 | Erscheint dabei eine Systemabfrage von macOS zur Zwischenablage? | **Bitte notieren:** ja/nein, genauer Wortlaut (am besten Bildschirmfoto mit ⇧⌘4). Dann „Erlauben“ wählen. Das ist der wichtigste Punkt aus dem Technik-Check. |
 | 3 | Kopiere 11 verschiedene Texte. | Es stehen nur 10 in der Liste, der älteste ist weg. |
 | 4 | Kopiere einen Text, der schon in der Liste steht. | Er wandert nach oben, kein doppelter Eintrag. |
-| 5 | Klicke auf eine Zeile (oder drücke bei offener Liste die Zahl 1–0). Wechsle in ein Textfeld und drücke ⌘V. | Der gewählte Text wird eingefügt. |
+| 5 | Klicke im TenClip-Menü auf eine Zeile. | Mit „Direkt einfügen“ (siehe unten) wird sie in die vorher aktive App eingefügt, sonst liegt sie in der Zwischenablage und du drückst ⌘V. Tipp: Nimm nicht die oberste Zeile, die ist ohnehin das zuletzt Kopierte. |
 | 6 | Klicke bei einem Eintrag auf die Stecknadel. | Er steht oben und bleibt, auch wenn du viele neue Texte kopierst. |
 | 7 | Versuche, 6 Einträge anzupinnen. | Beim 6. erscheint der Hinweis „Höchstens 5 Pins“. |
-| 8 | Kopiere ein Passwort aus der Passwörter-App oder deinem Passwortmanager. | **Bitte notieren**, ob es in der Liste erscheint (es sollte nicht). |
+| 8 | Kopiere ein Passwort aus der App „Passwörter“ oder deinem Passwortmanager. Öffne TenClip. | Es steht als `••••••••` mit Schlüssel-Symbol oben, ohne Stecknadel. Nach 60 Sekunden ist es aus TenClip verschwunden, und ⌘V fügt nichts mehr ein (sofern du nichts anderes kopiert hast). Nach Beenden und Neustart ist es nicht da. |
 | 9 | Beende TenClip („Beenden“ unten rechts) und starte es neu. | Pins und Verlauf sind noch da. |
-| 10 | Drücke ⌥⌘V in einer App. | In M2 passiert noch nichts (kommt in M3). **Bitte notieren**, ob ⌥⌘V in deinen Apps schon etwas anderes tut. |
+| 10 | Drücke ⌥⌘V in einer App. | Das Schnellfenster erscheint an der Maus (siehe unten). Steht im TenClip-Menü „⌥⌘V ist schon belegt“, bitte melden. |
 | 11 | Öffne Spotlight (⌘Leertaste) und schaue, ob es dort einen Zwischenablage-Verlauf gibt. | **Bitte notieren**, was du siehst. Hilft uns, nichts doppelt zu bauen. |
+
+## Schnellfenster mit ⌥⌘V (ab M3)
+
+**Einmalig: „Direkt einfügen“ erlauben.** Damit TenClip den Text selbst an der Cursorstelle einfügen kann, braucht es die Freigabe „Bedienungshilfen“. Ohne sie funktioniert alles auch, nur musst du nach der Auswahl selbst ⌘V drücken.
+
+1. Beim ersten Einfügen (oder im TenClip-Menü über **Einschalten**) zeigt macOS eine Abfrage. Klicke dort auf den Knopf, der die Systemeinstellungen öffnet.
+2. Es öffnet sich **Datenschutz & Sicherheit → Bedienungshilfen**. Schalte den Schalter neben **TenClip** ein und bestätige mit Passwort oder Touch ID.
+3. Fertig. Im TenClip-Menü verschwindet der Hinweis „Direkt einfügen ist aus“ (Menü einmal schließen und neu öffnen).
+
+Falls direktes Einfügen nach einer neuen TenClip-Version nicht mehr klappt: In derselben Liste TenClip auswählen, mit **–** entfernen, dann TenClip neu starten und Schritt 1 bis 2 wiederholen. Grund: Die Testversionen sind noch nicht mit einem Apple-Entwicklerkonto signiert.
+
+| # | Test | Erwartung |
+|---|---|---|
+| 12 | Klicke in Notizen in ein Textfeld. Drücke ⌥⌘V. | Ein kleines Fenster mit deiner Liste erscheint an der Maus. |
+| 13 | Drücke im Fenster die Taste **3**. | Das Fenster schließt sich, und Eintrag 3 steht an der Cursorstelle. |
+| 14 | ⌥⌘V, dann mit ↓ einen Eintrag wählen und ↩ drücken. | Der gewählte Eintrag wird eingefügt. |
+| 15 | ⌥⌘V, dann **Esc**. | Das Fenster schließt sich, nichts wird eingefügt. |
+| 16 | ⌥⌘V, Eintrag mit ↓ wählen, **⌘P**. | Er wird angepinnt (Stecknadel), das Fenster bleibt offen. |
+| 17 | ⌥⌘V, Eintrag mit ↓ wählen, **⌫**. | Er wird gelöscht. |
+| 18 | ⌥⌘V, dann irgendwo daneben klicken. | Das Fenster schließt sich. |
+| 19 | Probiere 12–13 auch in Safari (Adresszeile), Mail und einer App, die du oft nutzt. | **Bitte notieren**, falls es irgendwo nicht klappt. |
 
 TenClip wieder entfernen: App beenden, aus **Programme** in den Papierkorb ziehen, und den Ordner `~/Library/Application Support/TenClip` löschen (Finder → Gehe zu → Gehe zum Ordner …).

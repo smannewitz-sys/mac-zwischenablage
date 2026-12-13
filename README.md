@@ -5,7 +5,7 @@ Eine kleine Menüleisten-App für macOS: Sie merkt sich die letzten **10** Dinge
 - Alles bleibt lokal auf deinem Mac, keine Cloud, kein Tracking.
 - Als Passwort markierte Inhalte werden nicht aufgenommen.
 
-**Status:** Meilenstein M2: erste Version für Texte. Menüleisten-Liste mit 10 Plätzen, Pins (max. 5), Passwortfilter, Speicherung. Die Tastenkombination ⌥⌘V und direktes Einfügen kommen in M3.
+**Status:** Meilenstein M3: Texte. ⌥⌘V öffnet das Schnellfenster, eine Zahl fügt direkt ein. 10 Plätze, Pins (max. 5), Passwortschutz, Speicherung. Bilder und Dateien kommen in M4.
 
 **Ausprobieren:** [Anleitung zum Testen](docs/TESTEN.md)
 

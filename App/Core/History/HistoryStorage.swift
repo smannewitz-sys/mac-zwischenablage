@@ -28,7 +28,8 @@ public struct HistoryStorage: Sendable {
     public func save(_ history: ClipHistory) throws {
         let directory = fileURL.deletingLastPathComponent()
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        let data = try Self.encoder.encode(history)
+        // Passwörter landen nie auf der Festplatte.
+        let data = try Self.encoder.encode(history.withoutSensitive())
         // .atomic: erst in eine Hilfsdatei schreiben, dann austauschen. So geht bei einem Absturz nichts kaputt.
         try data.write(to: fileURL, options: [.atomic])
         // Nur der eigene Benutzer darf die Datei lesen.

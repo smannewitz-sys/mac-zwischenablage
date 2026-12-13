@@ -6,12 +6,29 @@ public struct ClipItem: Codable, Equatable, Identifiable, Sendable {
     public var text: String
     public var isPinned: Bool
     public var copiedAt: Date
+    /// Vertraulich (z. B. Passwort): wird maskiert angezeigt, nie gespeichert,
+    /// kann nicht angepinnt werden und verschwindet nach `ClipHistory.sensitiveLifetime`.
+    public var isSensitive: Bool
 
-    public init(id: UUID = UUID(), text: String, isPinned: Bool = false, copiedAt: Date = Date()) {
+    public init(id: UUID = UUID(), text: String, isPinned: Bool = false, copiedAt: Date = Date(), isSensitive: Bool = false) {
         self.id = id
         self.text = text
         self.isPinned = isPinned
         self.copiedAt = copiedAt
+        self.isSensitive = isSensitive
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, text, isPinned, copiedAt, isSensitive
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        text = try c.decode(String.self, forKey: .text)
+        isPinned = try c.decode(Bool.self, forKey: .isPinned)
+        copiedAt = try c.decode(Date.self, forKey: .copiedAt)
+        isSensitive = try c.decodeIfPresent(Bool.self, forKey: .isSensitive) ?? false
     }
 }
 
@@ -24,6 +41,8 @@ public struct ClipItem: Codable, Equatable, Identifiable, Sendable {
 public struct ClipHistory: Codable, Equatable, Sendable {
     public static let capacity = 10
     public static let maxPins = 5
+    /// So lange bleibt ein vertraulicher Eintrag (Passwort) in TenClip, in Sekunden.
+    public static let sensitiveLifetime: TimeInterval = 60
 
     /// Angepinnte Einträge, in der Reihenfolge, in der sie angepinnt wurden.
     public private(set) var pinned: [ClipItem] = []
@@ -43,9 +62,24 @@ public struct ClipHistory: Codable, Equatable, Sendable {
     }
 
     @discardableResult
-    public mutating func add(_ text: String, at date: Date = Date()) -> AddResult {
+    public mutating func add(_ text: String, at date: Date = Date(), sensitive: Bool = false) -> AddResult {
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             return .ignoredEmpty
+        }
+        if sensitive {
+            // Ein Passwort ersetzt einen gleichlautenden Eintrag, auch einen Pin, damit es nirgends dauerhaft bleibt.
+            let existed = all.contains { $0.text == text }
+            pinned.removeAll { $0.text == text }
+            recent.removeAll { $0.text == text }
+            recent.insert(ClipItem(text: text, copiedAt: date, isSensitive: true), at: 0)
+            trim()
+            return existed ? .movedToTop : .added
+        }
+        if let index = recent.firstIndex(where: { $0.text == text && $0.isSensitive }) {
+            // Bereits als Passwort bekannt: bleibt vertraulich, die Frist läuft weiter.
+            let item = recent.remove(at: index)
+            recent.insert(item, at: 0)
+            return .movedToTop
         }
         if pinned.contains(where: { $0.text == text }) {
             return .alreadyPinned
@@ -65,6 +99,7 @@ public struct ClipHistory: Codable, Equatable, Sendable {
         case pinned
         case unpinned
         case limitReached
+        case notAllowedForSensitive
         case notFound
     }
 
@@ -80,6 +115,9 @@ public struct ClipHistory: Codable, Equatable, Sendable {
         }
         guard let index = recent.firstIndex(where: { $0.id == id }) else {
             return .notFound
+        }
+        guard !recent[index].isSensitive else {
+            return .notAllowedForSensitive
         }
         guard pinned.count < Self.maxPins else {
             return .limitReached
@@ -106,6 +144,24 @@ public struct ClipHistory: Codable, Equatable, Sendable {
         recent.removeAll()
     }
 
+    /// Entfernt vertrauliche Einträge, die älter als `sensitiveLifetime` sind, und gibt sie zurück.
+    @discardableResult
+    public mutating func expireSensitive(now: Date = Date()) -> [ClipItem] {
+        let expired = recent.filter { $0.isSensitive && now.timeIntervalSince($0.copiedAt) >= Self.sensitiveLifetime }
+        guard !expired.isEmpty else { return [] }
+        let ids = Set(expired.map(\.id))
+        recent.removeAll { ids.contains($0.id) }
+        return expired
+    }
+
+    /// Der Verlauf ohne vertrauliche Einträge. Nur dieser Teil wird gespeichert.
+    public func withoutSensitive() -> ClipHistory {
+        var copy = self
+        copy.pinned.removeAll { $0.isSensitive }
+        copy.recent.removeAll { $0.isSensitive }
+        return copy
+    }
+
     public func item(id: UUID) -> ClipItem? {
         all.first { $0.id == id }
     }
@@ -121,6 +177,8 @@ public struct ClipHistory: Codable, Equatable, Sendable {
             pinned.removeSubrange(Self.maxPins...)
             recent.insert(contentsOf: overflow, at: 0)
         }
+        pinned.removeAll { $0.isSensitive }
+        recent.removeAll { $0.isSensitive }
         for i in pinned.indices { pinned[i].isPinned = true }
         for i in recent.indices { recent[i].isPinned = false }
         trim()

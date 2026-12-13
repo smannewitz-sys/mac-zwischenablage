@@ -10,3 +10,4 @@
 | 13.12.2026 | Mindestversion | macOS 26 Tahoe |
 | 13.12.2026 | Lizenz | MIT (Datei LICENSE) |
 | 13.12.2026 | Projektform | Swift Package plus Build-Skript statt Xcode-Projektdatei (siehe TECHNIK-CHECK.md, Abschnitt 1) |
+| 13.12.2026 | Passwörter | Nicht ignorieren, sondern maskiert anzeigen, nie speichern, nicht anpinnbar, nach 60 s aus TenClip und (falls unverändert) aus der Zwischenablage löschen. Zusätzliche Erkennung: Kopien aus Apples App „Passwörter“ |
