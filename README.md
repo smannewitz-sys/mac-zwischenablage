@@ -9,6 +9,17 @@ Eine kleine Menüleisten-App für macOS: Sie merkt sich die letzten **10** Dinge
 
 **Ausprobieren:** [Anleitung zum Testen](docs/TESTEN.md)
 
+## Installation
+1. Neueste Version laden: [Releases](https://github.com/smannewitz-sys/mac-zwischenablage/releases/latest) → **TenClip.zip**, im Finder entpacken.
+2. **TenClip** in den Ordner **Programme** ziehen.
+3. Einmalig im Terminal (TenClip ist noch nicht von Apple notarisiert):
+   ```
+   xattr -dr com.apple.quarantine /Applications/TenClip.app
+   ```
+4. TenClip starten. Für direktes Einfügen unter Systemeinstellungen → Datenschutz & Sicherheit → Bedienungshilfen TenClip einschalten.
+
+Voraussetzung: macOS 26 oder neuer.
+
 ## Dokumente
 - [Konzept](docs/KONZEPT.md)
 - [Roadmap](docs/ROADMAP.md)
