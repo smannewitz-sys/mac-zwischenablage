@@ -440,14 +440,15 @@ footer a:hover { color: var(--ink); }
         <ol class="howto">
           <li><div><b>TenClip laden</b><p>Auf der <a href="https://github.com/smannewitz-sys/mac-zwischenablage/releases/latest" style="color:var(--accent)">Download-Seite bei GitHub</a> die ZIP-Datei laden und im Finder per Doppelklick entpacken.</p></div></li>
           <li><div><b>In „Programme“ ziehen</b><p>Ziehe TenClip in den Ordner Programme und starte die App per Doppelklick.</p></div></li>
-          <li><div><b>Beim ersten Start erlauben</b><p>Siehe Hinweis rechts. Das ist nur einmal nötig.</p></div></li>
+          <li><div><b>Einmal im Terminal freigeben</b><p>Den Befehl aus dem Hinweis rechts eingeben. Das ist nur einmal nötig.</p></div></li>
           <li><div><b>„Direkt einfügen“ einschalten</b><p>Damit TenClip selbst an der Cursorstelle einfügen kann, unter Systemeinstellungen → Datenschutz &amp; Sicherheit → Bedienungshilfen den Schalter bei TenClip einschalten. Ohne diese Freigabe drückst du nach der Auswahl einfach selbst ⌘V.</p></div></li>
         </ol>
         <div>
           <div class="callout">
             <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4.5M12 17.2v.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Hinweis zum ersten Start</h3>
-            <p>TenClip ist noch nicht von Apple beglaubigt. macOS meldet deshalb beim ersten Öffnen, dass die App nicht geprüft werden konnte. So erlaubst du sie einmalig:</p>
-            <p>In der Meldung <b>Fertig</b> klicken (nicht „In den Papierkorb legen“). Dann Apple-Menü → <b>Systemeinstellungen</b> → <b>Datenschutz &amp; Sicherheit</b>, ganz nach unten scrollen und bei TenClip auf <b>Dennoch öffnen</b> klicken. Mit Passwort oder Touch ID bestätigen.</p>
+            <p>TenClip ist noch nicht von Apple beglaubigt. Damit macOS die App starten lässt, einmalig nach dem Hineinziehen in „Programme“ das Programm <b>Terminal</b> öffnen (⌘Leertaste, „Terminal“ tippen, ↩) und diese Zeile eingeben, dann ↩:</p>
+            <p><code style="display:block;padding:.6em .8em;border-radius:8px;background:rgba(127,127,127,.15);font-size:.9em;overflow-x:auto;white-space:nowrap">xattr -dr com.apple.quarantine /Applications/TenClip.app</code></p>
+            <p>Der Befehl entfernt nur bei TenClip die Download-Markierung. Danach startet TenClip normal per Doppelklick.</p>
             <p>Bitte schalte den Schutz von macOS dafür nicht ganz aus. Ausführliche Anleitung: <a href="https://github.com/smannewitz-sys/mac-zwischenablage/blob/main/docs/TESTEN.md" style="color:var(--accent)">TESTEN.md</a></p>
           </div>
           <div class="req">
