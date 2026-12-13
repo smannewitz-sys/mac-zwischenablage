@@ -65,7 +65,24 @@ Nach dem Start erscheint oben rechts in der Menüleiste ein kleines Klemmbrett-S
 2. Es öffnet sich **Datenschutz & Sicherheit → Bedienungshilfen**. Schalte den Schalter neben **TenClip** ein und bestätige mit Passwort oder Touch ID.
 3. Fertig. Im TenClip-Menü verschwindet der Hinweis „Direkt einfügen ist aus“ (Menü einmal schließen und neu öffnen).
 
-Falls direktes Einfügen nach einer neuen TenClip-Version nicht mehr klappt: In derselben Liste TenClip auswählen, mit **–** entfernen, dann TenClip neu starten und Schritt 1 bis 2 wiederholen. Grund: Die Testversionen sind noch nicht mit einem Apple-Entwicklerkonto signiert.
+**Falls direktes Einfügen nach einem Update nicht mehr klappt** (oder in der Liste „TenClip-2“ o. ä. auftaucht): Die Freigabe hängt an der Signatur der App. Bei Versionen ohne festes Zertifikat ändert sich die Signatur mit jedem Build, und macOS hält die neue Version für eine andere App ([Beschreibung des Effekts](https://cdn.jsdelivr.net/npm/openclaw@2026.7.1-2/docs/platforms/mac/permissions.md)). Sauber neu anfangen:
+1. TenClip beenden (Menü → **Beenden**).
+2. **Systemeinstellungen → Datenschutz & Sicherheit → Bedienungshilfen**: jeden TenClip-Eintrag auswählen und mit **–** entfernen.
+3. Im Ordner **Programme** nur eine TenClip behalten, Name genau **TenClip** (Kopien wie „TenClip-2“ löschen).
+4. TenClip starten, ⌥⌘V, Eintrag wählen, Freigabe neu erteilen.
+
+**Feste Signatur einrichten (einmalig, ca. 5 Minuten).** Danach bleibt die Freigabe bei Updates erhalten:
+1. TenClip beenden.
+2. Auf <https://github.com/smannewitz-sys/mac-zwischenablage> den grünen Knopf **Code → Download ZIP**, in **Downloads** per Doppelklick entpacken.
+3. Terminal öffnen und eingeben (↩ nach jeder Zeile):
+   ```
+   cd ~/Downloads/mac-zwischenablage-main
+   bash scripts/create-signing-cert.sh
+   ```
+4. Das Skript erstellt ein Zertifikat nur für TenClip, legt nacheinander zwei Werte in die Zwischenablage und öffnet jeweils die GitHub-Seite zum Anlegen eines Secrets. Dort Name eintippen, Wert mit ⌘V einfügen, **Add secret**. Am Ende leert das Skript die Zwischenablage und löscht die Zertifikatsdateien.
+5. Danach einmal neu bauen lassen (oder auf die nächste Änderung warten), die neue App laden und die Freigabe ein letztes Mal wie oben neu erteilen.
+
+ Im Build-Protokoll steht dann bei „App bauen“ `Authority=TenClip Self-Signed Code Signing` statt `Signature=adhoc`.
 
 | # | Test | Erwartung |
 |---|---|---|
