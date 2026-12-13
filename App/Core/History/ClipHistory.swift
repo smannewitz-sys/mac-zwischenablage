@@ -1,14 +1,40 @@
 import Foundation
 
-/// Ein Eintrag im Verlauf (in Version M2 nur Text).
+/// Ein gespeichertes Bild (z. B. Screenshot). Die Bilddaten liegen als PNG-Datei neben der Verlaufsdatei.
+public struct ClipImage: Codable, Equatable, Sendable {
+    /// Dateiname im Bilder-Ordner, z. B. "3F2A….png".
+    public var fileName: String
+    /// Prüfsumme der Bilddaten, um doppelte Bilder zu erkennen.
+    public var hash: String
+    public var width: Int
+    public var height: Int
+
+    public init(fileName: String, hash: String, width: Int, height: Int) {
+        self.fileName = fileName
+        self.hash = hash
+        self.width = width
+        self.height = height
+    }
+}
+
+/// Ein Eintrag im Verlauf: Text, Bild oder Dateien aus dem Finder.
 public struct ClipItem: Codable, Equatable, Identifiable, Sendable {
+    public enum Kind: Equatable, Sendable {
+        case text, image, files
+    }
+
     public let id: UUID
+    /// Bei Text der Text. Bei Bildern und Dateien leer.
     public var text: String
     public var isPinned: Bool
     public var copiedAt: Date
     /// Vertraulich (z. B. Passwort): wird maskiert angezeigt, nie gespeichert,
     /// kann nicht angepinnt werden und verschwindet nach `ClipHistory.sensitiveLifetime`.
     public var isSensitive: Bool
+    /// Gesetzt, wenn der Eintrag ein Bild ist.
+    public var image: ClipImage?
+    /// Gesetzt, wenn der Eintrag Dateien aus dem Finder sind. Gespeichert wird nur der Pfad, keine Kopie.
+    public var filePaths: [String]?
 
     public init(id: UUID = UUID(), text: String, isPinned: Bool = false, copiedAt: Date = Date(), isSensitive: Bool = false) {
         self.id = id
@@ -18,17 +44,53 @@ public struct ClipItem: Codable, Equatable, Identifiable, Sendable {
         self.isSensitive = isSensitive
     }
 
+    public static func image(_ image: ClipImage, copiedAt: Date = Date()) -> ClipItem {
+        var item = ClipItem(text: "", copiedAt: copiedAt)
+        item.image = image
+        return item
+    }
+
+    public static func files(_ paths: [String], copiedAt: Date = Date()) -> ClipItem {
+        var item = ClipItem(text: "", copiedAt: copiedAt)
+        item.filePaths = paths
+        return item
+    }
+
+    public var kind: Kind {
+        if image != nil { return .image }
+        if let filePaths, !filePaths.isEmpty { return .files }
+        return .text
+    }
+
+    /// Woran zwei gleiche Einträge erkannt werden.
+    public var dedupKey: String {
+        switch kind {
+        case .text: return "text:" + text
+        case .image: return "image:" + (image?.hash ?? "")
+        case .files: return "files:" + (filePaths ?? []).joined(separator: "\n")
+        }
+    }
+
+    var isEmpty: Bool {
+        switch kind {
+        case .text: return text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        case .image, .files: return false
+        }
+    }
+
     private enum CodingKeys: String, CodingKey {
-        case id, text, isPinned, copiedAt, isSensitive
+        case id, text, isPinned, copiedAt, isSensitive, image, filePaths
     }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         id = try c.decode(UUID.self, forKey: .id)
-        text = try c.decode(String.self, forKey: .text)
+        text = try c.decodeIfPresent(String.self, forKey: .text) ?? ""
         isPinned = try c.decode(Bool.self, forKey: .isPinned)
         copiedAt = try c.decode(Date.self, forKey: .copiedAt)
         isSensitive = try c.decodeIfPresent(Bool.self, forKey: .isSensitive) ?? false
+        image = try c.decodeIfPresent(ClipImage.self, forKey: .image)
+        filePaths = try c.decodeIfPresent([String].self, forKey: .filePaths)
     }
 }
 
@@ -38,6 +100,7 @@ public struct ClipItem: Codable, Equatable, Identifiable, Sendable {
 /// - FIFO: der älteste nicht angepinnte Eintrag fällt raus
 /// - Duplikate wandern nach oben statt doppelt zu erscheinen
 /// - leere Inhalte bzw. nur Leerzeichen werden ignoriert
+/// - Bilder und Dateien folgen denselben Regeln wie Text
 public struct ClipHistory: Codable, Equatable, Sendable {
     public static let capacity = 10
     public static let maxPins = 5
@@ -61,36 +124,46 @@ public struct ClipHistory: Codable, Equatable, Sendable {
         case ignoredEmpty
     }
 
+    /// Nimmt einen Text auf.
     @discardableResult
     public mutating func add(_ text: String, at date: Date = Date(), sensitive: Bool = false) -> AddResult {
-        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+        add(ClipItem(text: text, copiedAt: date, isSensitive: sensitive))
+    }
+
+    /// Nimmt einen Eintrag (Text, Bild oder Dateien) auf.
+    @discardableResult
+    public mutating func add(_ newItem: ClipItem) -> AddResult {
+        guard !newItem.isEmpty else {
             return .ignoredEmpty
         }
-        if sensitive {
+        let key = newItem.dedupKey
+        var newItem = newItem
+        newItem.isPinned = false
+        if newItem.isSensitive {
             // Ein Passwort ersetzt einen gleichlautenden Eintrag, auch einen Pin, damit es nirgends dauerhaft bleibt.
-            let existed = all.contains { $0.text == text }
-            pinned.removeAll { $0.text == text }
-            recent.removeAll { $0.text == text }
-            recent.insert(ClipItem(text: text, copiedAt: date, isSensitive: true), at: 0)
+            let existed = all.contains { $0.dedupKey == key }
+            pinned.removeAll { $0.dedupKey == key }
+            recent.removeAll { $0.dedupKey == key }
+            recent.insert(newItem, at: 0)
             trim()
             return existed ? .movedToTop : .added
         }
-        if let index = recent.firstIndex(where: { $0.text == text && $0.isSensitive }) {
+        if let index = recent.firstIndex(where: { $0.dedupKey == key && $0.isSensitive }) {
             // Bereits als Passwort bekannt: bleibt vertraulich, die Frist läuft weiter.
             let item = recent.remove(at: index)
             recent.insert(item, at: 0)
             return .movedToTop
         }
-        if pinned.contains(where: { $0.text == text }) {
+        if pinned.contains(where: { $0.dedupKey == key }) {
             return .alreadyPinned
         }
-        if let index = recent.firstIndex(where: { $0.text == text }) {
+        if let index = recent.firstIndex(where: { $0.dedupKey == key }) {
             var item = recent.remove(at: index)
-            item.copiedAt = date
+            item.copiedAt = newItem.copiedAt
             recent.insert(item, at: 0)
             return .movedToTop
         }
-        recent.insert(ClipItem(text: text, copiedAt: date), at: 0)
+        recent.insert(newItem, at: 0)
         trim()
         return .added
     }

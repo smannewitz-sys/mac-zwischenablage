@@ -22,8 +22,8 @@ final class AppModel: ObservableObject {
     init(storage: HistoryStorage = .defaultLocation()) {
         self.storage = storage
         self.history = storage.load()
-        let watcher = ClipboardWatcher { [weak self] text, sensitive in
-            self?.didCopy(text, sensitive: sensitive)
+        let watcher = ClipboardWatcher { [weak self] content in
+            self?.didCapture(content)
         }
         self.watcher = watcher
         watcher.start()
@@ -49,6 +49,29 @@ final class AppModel: ObservableObject {
         NSPasteboard.general.accessBehavior
     }
 
+    func didCapture(_ content: CapturedContent) {
+        switch content {
+        case let .text(text, sensitive):
+            didCopy(text, sensitive: sensitive)
+        case let .image(png, hash, width, height):
+            do {
+                let image = try storage.storeImage(pngData: png, hash: hash, width: width, height: height)
+                history.add(.image(image))
+                persist()
+            } catch {
+                hint = "Konnte das Bild nicht speichern."
+            }
+        case let .files(paths):
+            history.add(.files(paths))
+            persist()
+        }
+    }
+
+    /// Ort der Bilddatei eines Eintrags (nur bei Bildern).
+    func imageURL(for item: ClipItem) -> URL? {
+        item.image.map { storage.imageURL(for: $0) }
+    }
+
     func didCopy(_ text: String, sensitive: Bool) {
         guard history.add(text, sensitive: sensitive) != .ignoredEmpty else { return }
         if sensitive, let item = history.recent.first, item.isSensitive, let count = watcher?.changeCount {
@@ -59,8 +82,22 @@ final class AppModel: ObservableObject {
 
     /// Legt einen Eintrag in die Zwischenablage. Danach mit ⌘V einfügen.
     func copyToPasteboard(_ item: ClipItem) {
-        watcher?.write(item.text, sensitive: item.isSensitive)
-        history.add(item.text)
+        switch item.kind {
+        case .text:
+            watcher?.write(item.text, sensitive: item.isSensitive)
+        case .image:
+            if let url = imageURL(for: item) { watcher?.writeImage(at: url) }
+        case .files:
+            watcher?.writeFiles(item.filePaths ?? [])
+        }
+        if item.isSensitive {
+            // Die 60-Sekunden-Frist läuft weiter, sie wird nicht neu gestartet.
+            history.add(item.text)
+        } else {
+            var touched = item
+            touched.copiedAt = Date()
+            history.add(touched)
+        }
         if item.isSensitive, let count = watcher?.changeCount {
             sensitiveChangeCounts[item.id] = count
         }

@@ -1,4 +1,4 @@
-# TenClip auf dem eigenen Mac testen (Stand M3: Texte, Schnellfenster ⌥⌘V)
+# TenClip auf dem eigenen Mac testen (Stand M4: Texte, Bilder, Dateien, Schnellfenster ⌥⌘V)
 
 Du brauchst **kein Xcode** und musst nichts programmieren. Es gibt zwei Wege. Weg A ist der einfachste.
 
@@ -77,5 +77,19 @@ Falls direktes Einfügen nach einer neuen TenClip-Version nicht mehr klappt: In 
 | 17 | ⌥⌘V, Eintrag mit ↓ wählen, **⌫**. | Er wird gelöscht. |
 | 18 | ⌥⌘V, dann irgendwo daneben klicken. | Das Fenster schließt sich. |
 | 19 | Probiere 12–13 auch in Safari (Adresszeile), Mail und einer App, die du oft nutzt. | **Bitte notieren**, falls es irgendwo nicht klappt. |
+
+## Bilder, Screenshots und Dateien (ab M4)
+
+**Wichtig bei Screenshots:** Ein normaler Screenshot (⇧⌘4) landet als Datei auf dem Schreibtisch, **nicht** in der Zwischenablage. Damit er in der Zwischenablage (und damit in TenClip) landet, drückst du zusätzlich **ctrl**, also **ctrl ⇧⌘4** bzw. **ctrl ⇧⌘3**. Alternativ: nach dem Screenshot mit ctrl-Klick auf das kleine Vorschaubild unten rechts „In die Zwischenablage sichern“ wählen. Quelle: [Apple Support, „Take a screenshot on Mac“](https://support.apple.com/en-ie/102646).
+
+| # | Test | Erwartung |
+|---|---|---|
+| 20 | Mache einen Screenshot mit **ctrl ⇧⌘4** (Bereich aufziehen). Öffne TenClip. | Oben steht ein kleines Vorschaubild mit „Bild Breite × Höhe“. |
+| 21 | Klicke in Notizen oder Mail in ein Textfeld, ⌥⌘V, Zahl des Bildes. | Der Screenshot wird eingefügt. |
+| 22 | Mache denselben Bereich noch einmal als Screenshot. | **Bitte notieren**, ob ein zweiter Eintrag entsteht (gleiches Bild sollte nach oben wandern, ein minimal anderes Bild gibt einen neuen Eintrag). |
+| 23 | Markiere im Finder eine Datei und drücke ⌘C. | In TenClip steht der Dateiname mit Symbol. |
+| 24 | Gehe in einen anderen Finder-Ordner, ⌥⌘V, Zahl der Datei. | Die Datei wird dorthin kopiert (wie ⌘C/⌘V im Finder). |
+| 25 | Kopiere in Safari ein Bild (Rechtsklick → Bild kopieren). | **Bitte notieren**, ob es als Bild oder als Text/Link in TenClip erscheint. |
+| 26 | Pinne einen Screenshot an, beende TenClip und starte neu. | Der Screenshot ist noch da. |
 
 TenClip wieder entfernen: App beenden, aus **Programme** in den Papierkorb ziehen, und den Ordner `~/Library/Application Support/TenClip` löschen (Finder → Gehe zu → Gehe zum Ordner …).

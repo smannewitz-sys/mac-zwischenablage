@@ -1,19 +1,27 @@
 import AppKit
 import TenClipCore
 
+/// Was aus der Zwischenablage gelesen wurde.
+enum CapturedContent {
+    case text(String, sensitive: Bool)
+    /// Bild, bereits als PNG umgewandelt. `hash` ist die Prüfsumme der PNG-Daten.
+    case image(png: Data, hash: String, width: Int, height: Int)
+    /// Dateien aus dem Finder (Pfade).
+    case files([String])
+}
+
 /// Beobachtet die Zwischenablage. macOS meldet Änderungen nicht von selbst,
 /// darum wird zweimal pro Sekunde der Änderungszähler (`changeCount`) geprüft.
 /// Der Inhalt wird nur gelesen, wenn sich der Zähler wirklich geändert hat.
 @MainActor
 final class ClipboardWatcher {
     private let pasteboard = NSPasteboard.general
-    private let onText: (String, Bool) -> Void
+    private let onCapture: (CapturedContent) -> Void
     private var lastChangeCount: Int
     private var timer: Timer?
 
-    /// `onText(text, isSensitive)` wird bei jedem neu kopierten Text aufgerufen.
-    init(onText: @escaping (String, Bool) -> Void) {
-        self.onText = onText
+    init(onCapture: @escaping (CapturedContent) -> Void) {
+        self.onCapture = onCapture
         self.lastChangeCount = NSPasteboard.general.changeCount
     }
 
@@ -42,6 +50,26 @@ final class ClipboardWatcher {
         lastChangeCount = pasteboard.changeCount
     }
 
+    /// Schreibt ein Bild (PNG-Datei) in die Zwischenablage, als PNG und TIFF, damit möglichst viele Apps es annehmen.
+    func writeImage(at url: URL) {
+        guard let png = try? Data(contentsOf: url) else { return }
+        let item = NSPasteboardItem()
+        item.setData(png, forType: .png)
+        if let tiff = NSBitmapImageRep(data: png)?.tiffRepresentation {
+            item.setData(tiff, forType: .tiff)
+        }
+        pasteboard.clearContents()
+        pasteboard.writeObjects([item])
+        lastChangeCount = pasteboard.changeCount
+    }
+
+    /// Schreibt Dateiverweise in die Zwischenablage (wie ⌘C im Finder).
+    func writeFiles(_ paths: [String]) {
+        pasteboard.clearContents()
+        pasteboard.writeObjects(paths.map { URL(fileURLWithPath: $0) as NSURL })
+        lastChangeCount = pasteboard.changeCount
+    }
+
     /// Leert die Zwischenablage, ohne dass das als neuer Inhalt zählt.
     func clear() {
         pasteboard.clearContents()
@@ -58,7 +86,38 @@ final class ClipboardWatcher {
         let sourceApp = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
         let decision = PasteboardFilter.decide(types: types, sourceApp: sourceApp)
         guard decision != .ignore else { return }
-        guard let text = pasteboard.string(forType: .string) else { return }
-        onText(text, decision == .sensitive)
+
+        if decision == .sensitive {
+            if let text = pasteboard.string(forType: .string) {
+                onCapture(.text(text, sensitive: true))
+            }
+            return
+        }
+
+        // 1. Dateien aus dem Finder
+        if let urls = pasteboard.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL],
+           !urls.isEmpty {
+            onCapture(.files(urls.map(\.path)))
+            return
+        }
+        // 2. Text. Hat ein Inhalt Text und Bild (z. B. Tabellen aus Excel), zählt der Text.
+        if let text = pasteboard.string(forType: .string),
+           !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            onCapture(.text(text, sensitive: false))
+            return
+        }
+        // 3. Bilder, z. B. Screenshots in die Zwischenablage
+        if let image = readImage() {
+            onCapture(image)
+        }
+    }
+
+    private func readImage() -> CapturedContent? {
+        guard let data = pasteboard.data(forType: .png) ?? pasteboard.data(forType: .tiff),
+              let rep = NSBitmapImageRep(data: data),
+              let png = rep.representation(using: .png, properties: [:]) else {
+            return nil
+        }
+        return .image(png: png, hash: HistoryStorage.hash(of: png), width: rep.pixelsWide, height: rep.pixelsHigh)
     }
 }

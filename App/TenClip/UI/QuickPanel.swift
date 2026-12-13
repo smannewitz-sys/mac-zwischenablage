@@ -185,6 +185,7 @@ struct QuickPanelView: View {
                 .font(.system(.body, design: .monospaced))
                 .foregroundStyle(.secondary)
                 .frame(width: 14)
+            ClipThumbnail(item: item, model: model)
             Text(ClipPreview.text(for: item))
                 .lineLimit(1)
                 .truncationMode(.tail)
@@ -204,17 +205,5 @@ struct QuickPanelView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Eintrag \(key): \(ClipPreview.text(for: item))")
         .accessibilityAddTraits(.isButton)
-    }
-}
-
-/// Einheitliche Kurzfassung eines Eintrags für Liste und Schnellfenster.
-enum ClipPreview {
-    static func text(for item: ClipItem) -> String {
-        if item.isSensitive {
-            return "•••••••• (Passwort, verschwindet nach \(Int(ClipHistory.sensitiveLifetime)) s)"
-        }
-        return item.text
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-            .replacingOccurrences(of: "\n", with: " ⏎ ")
     }
 }
