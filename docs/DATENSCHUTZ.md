@@ -3,7 +3,7 @@
 Auszug aus [KONZEPT.md](KONZEPT.md), Abschnitt 3. Bei Änderungen beide Stellen pflegen.
 
 - **Alles bleibt lokal** auf dem Mac. Keine Cloud, kein Server, keine Analyse-/Tracking-Bibliotheken, keine Netzwerkverbindungen.
-- Speicherort: der App-Ordner unter `~/Library/Application Support/<App-Name>/`. Nur Pins und der aktuelle Verlauf (max. 10) werden gespeichert; Gelöschtes wird sofort von der Platte entfernt.
+- Speicherort: der App-Ordner unter `~/Library/Application Support/TenClip/`. Nur Pins und der aktuelle Verlauf (max. 10) werden gespeichert; Gelöschtes wird sofort von der Platte entfernt.
 - **Passwörter ignorieren:** Es gibt eine verbreitete Konvention ([nspasteboard.org](https://nspasteboard.org/)), mit der Apps Inhalte in der Zwischenablage markieren. Die App nimmt Einträge mit folgenden Markierungen **nicht** auf:
   - `org.nspasteboard.ConcealedType` (vertraulich, z. B. Passwörter)
   - `org.nspasteboard.TransientType` (nur kurz in der Zwischenablage)

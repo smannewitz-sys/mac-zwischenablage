@@ -1,4 +1,4 @@
-# Clipdeck (Arbeitstitel)
+# TenClip
 
 Eine kleine Menüleisten-App für macOS: Sie merkt sich die letzten **10** Dinge, die du kopiert hast (Texte, Bilder, Dateien). Mit **⌥⌘V** öffnest du die Liste, drückst eine Zahl von 1 bis 0, und der Eintrag wird eingefügt. Wichtige Einträge kannst du anpinnen (höchstens 5), sie bleiben, bis du sie löst.
 

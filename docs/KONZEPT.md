@@ -1,4 +1,4 @@
-# Konzept: Clipdeck (Arbeitstitel), Mac-Zwischenablage
+# Konzept: TenClip, Mac-Zwischenablage
 
 Stand: 13.12.2026, Version 3 (Antworten von Stephan eingearbeitet) · Phase 1 (Konzeption, noch kein Code)
 
@@ -76,7 +76,7 @@ Ein einziges Fenster mit drei Punkten: Tastenkombination zeigen, Berechtigung f�
 ## 3. Datenschutz und Sicherheit
 
 - **Alles bleibt lokal** auf dem Mac. Keine Cloud, kein Server, keine Analyse-/Tracking-Bibliotheken, keine Netzwerkverbindungen.
-- Speicherort: der App-Ordner unter `~/Library/Application Support/<App-Name>/`. Nur Pins und der aktuelle Verlauf (max. 10) werden gespeichert; Gelöschtes wird sofort von der Platte entfernt.
+- Speicherort: der App-Ordner unter `~/Library/Application Support/TenClip/`. Nur Pins und der aktuelle Verlauf (max. 10) werden gespeichert; Gelöschtes wird sofort von der Platte entfernt.
 - **Passwörter ignorieren:** Es gibt eine verbreitete Konvention ([nspasteboard.org](https://nspasteboard.org/)), mit der Apps Inhalte in der Zwischenablage markieren. Die App nimmt Einträge mit folgenden Markierungen **nicht** auf:
   - `org.nspasteboard.ConcealedType` (vertraulich, z. B. Passwörter)
   - `org.nspasteboard.TransientType` (nur kurz in der Zwischenablage)
@@ -120,7 +120,7 @@ Ein einziges Fenster mit drei Punkten: Tastenkombination zeigen, Berechtigung f�
 │   ├── ROADMAP.md            Meilensteine
 │   └── DATENSCHUTZ.md        was gespeichert wird und was nicht
 ├── App/                      Xcode-Projekt
-│   ├── <AppName>App.swift    Einstieg, MenuBarExtra
+│   ├── TenClipApp.swift    Einstieg, MenuBarExtra
 │   ├── Clipboard/            Überwachung der Zwischenablage, Filter (Passwörter, Ausschlüsse)
 │   ├── History/              Verlaufslogik: FIFO, Pins, Duplikate, Speicherung
 │   ├── UI/                   Schnellfenster, Menü, Einstellungen, Onboarding
@@ -178,12 +178,14 @@ Folgen daraus:
 1. ~~Pins und Limit~~ → Variante A: 10 Plätze, max. 5 Pins.
 2. ~~Tastenkombination~~ → ⌥⌘V bestätigt.
 3. ~~macOS-Version~~ → aktuelles macOS, Apple-Chip (M1/M2).
-4. **App-Name:** Favorit Clipdeck, Namenskonflikt gefunden (Abschnitt 10), Entscheidung offen.
+4. ~~App-Name~~ → **TenClip** (Abschnitt 10).
 5. ~~Verbreitung~~ → öffentlich über GitHub.
 6. ~~Repository~~ → `smannewitz-sys/mac-zwischenablage` angelegt.
 
 ## 10. Namensvorschläge
-**Stephans Favorit: Clipdeck.** Websuche am 13.12.2026 ergab zwei bestehende Apps mit ähnlichem Namen: „Clip Deck“ (Textbausteine, App Store, auch Mac: [Link](https://apps.apple.com/ie/app/clip-deck/id1621607717)) und „ClipDeck“ (Zwischenablage-Manager für Linux: [Link](https://snapcraft.io/clipdeck)). Für „TenClip“ ergab die Websuche keine gleichnamige App (keine Markenprüfung). Entscheidung offen; bis dahin ist **Clipdeck** der Arbeitstitel.
+
+**Entschieden (13.12.2026): TenClip.**
+**Stephans Favorit: Clipdeck.** Websuche am 13.12.2026 ergab zwei bestehende Apps mit ähnlichem Namen: „Clip Deck“ (Textbausteine, App Store, auch Mac: [Link](https://apps.apple.com/ie/app/clip-deck/id1621607717)) und „ClipDeck“ (Zwischenablage-Manager für Linux: [Link](https://snapcraft.io/clipdeck)). Für „TenClip“ ergab die Websuche keine gleichnamige App (keine Markenprüfung). Deshalb wurde Clipdeck verworfen.
 
 | # | Name | Idee |
 |---|---|---|
