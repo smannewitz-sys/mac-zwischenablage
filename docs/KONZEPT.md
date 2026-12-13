@@ -199,3 +199,7 @@ Folgen daraus:
 | 10 | **Ablage** | schlicht deutsch, wie ein Fach auf dem Schreibtisch |
 
 Für eine öffentliche App auf GitHub sind englische oder international lesbare Namen (TenClip, Clipdeck, Clipstack) leichter zu finden.
+
+**Zweite Runde (13.12.2026, Websuche nach exaktem Namen, keine Markenprüfung):**
+- Bereits belegt: Clipnest und Copynest (Zwischenablage-Manager, Product Hunt), Recopy (Zwischenablage-App, App Store), Tenfold (Software von LivePerson), Clipstack (mehrere Chrome-Erweiterungen).
+- Kein gleichnamiger Treffer gefunden: **TenClip**, **Clipten**, **Pinzette**, **Tenpaste**, **Pinpaste**, **Tenstash**, **Klammer**.
