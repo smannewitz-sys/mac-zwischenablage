@@ -43,7 +43,7 @@ final class HistoryStorageTests: XCTestCase {
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let url = directory.appendingPathComponent("history.json")
         let pins = (1...7).map { i in
-            "{\"id\":\"\(UUID().uuidString)\",\"text\":\"P\(i)\",\"isPinned\":true,\"copiedAt\":\"2026-12-13T08:00:00Z\"}"
+            "{\"id\":\"\(UUID().uuidString)\",\"text\":\"P\(i)\",\"isPinned\":true,\"copiedAt\":0}"
         }.joined(separator: ",")
         try Data("{\"pinned\":[\(pins)],\"recent\":[]}".utf8).write(to: url)
         let loaded = HistoryStorage(fileURL: url).load()
