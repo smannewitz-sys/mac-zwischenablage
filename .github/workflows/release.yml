@@ -56,6 +56,8 @@ jobs:
           echo "SIGN_KEYCHAIN=$KEYCHAIN" >> "$GITHUB_ENV"
 
       - name: App bauen
+        env:
+          TENCLIP_VERSION: ${{ inputs.tag || github.ref_name }}
         run: ./scripts/build-app.sh
 
       - name: App einpacken

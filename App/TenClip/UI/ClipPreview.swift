@@ -6,7 +6,7 @@ import TenClipCore
 enum ClipPreview {
     static func text(for item: ClipItem) -> String {
         if item.isSensitive {
-            return "•••••••• (Passwort, verschwindet nach \(Int(ClipHistory.sensitiveLifetime)) s)"
+            return String(localized: "•••••••• (Passwort, verschwindet nach \(Int(ClipHistory.sensitiveLifetime)) s)")
         }
         switch item.kind {
         case .text:
@@ -14,14 +14,14 @@ enum ClipPreview {
                 .trimmingCharacters(in: .whitespacesAndNewlines)
                 .replacingOccurrences(of: "\n", with: " ⏎ ")
         case .image:
-            guard let image = item.image else { return "Bild" }
-            return "Bild \(image.width) × \(image.height)"
+            guard let image = item.image else { return String(localized: "Bild") }
+            return String(localized: "Bild \(image.width) × \(image.height)")
         case .files:
             let paths = item.filePaths ?? []
-            let first = paths.first.map { URL(fileURLWithPath: $0).lastPathComponent } ?? "Datei"
+            let first = paths.first.map { URL(fileURLWithPath: $0).lastPathComponent } ?? String(localized: "Datei")
             let missing = paths.contains { !FileManager.default.fileExists(atPath: $0) }
-            var text = paths.count > 1 ? "\(first) + \(paths.count - 1) weitere" : first
-            if missing { text += " (nicht mehr vorhanden)" }
+            var text = paths.count > 1 ? String(localized: "\(first) + \(paths.count - 1) weitere") : first
+            if missing { text += String(localized: " (nicht mehr vorhanden)") }
             return text
         }
     }

@@ -157,7 +157,7 @@ struct QuickPanelView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             if model.items.isEmpty {
-                Text("Noch nichts kopiert.")
+                Text(String(localized: "Noch nichts kopiert."))
                     .foregroundStyle(.secondary)
                     .padding(.vertical, 8)
             } else {
@@ -169,7 +169,7 @@ struct QuickPanelView: View {
                 Text(hint).font(.callout).foregroundStyle(.orange)
             }
             Divider()
-            Text("1–0 einfügen · ↑↓ ↩ · ⌘P anpinnen · ⌫ löschen · esc")
+            Text(String(localized: "1–0 einfügen · ↑↓ ↩ · ⌘P anpinnen · ⌫ löschen · esc"))
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -203,7 +203,7 @@ struct QuickPanelView: View {
         .onHover { if $0 { state.selection = index } }
         .onTapGesture { onChoose(item) }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Eintrag \(key): \(ClipPreview.text(for: item))")
+        .accessibilityLabel(String(localized: "Eintrag \(key): \(ClipPreview.text(for: item))"))
         .accessibilityAddTraits(.isButton)
     }
 }

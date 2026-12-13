@@ -59,7 +59,7 @@ final class AppModel: ObservableObject {
                 history.add(.image(image))
                 persist()
             } catch {
-                hint = "Konnte das Bild nicht speichern."
+                hint = String(localized: "Konnte das Bild nicht speichern.")
             }
         case let .files(paths):
             history.add(.files(paths))
@@ -134,9 +134,9 @@ final class AppModel: ObservableObject {
     func togglePin(_ item: ClipItem) {
         switch history.togglePin(id: item.id) {
         case .limitReached:
-            hint = "Höchstens \(ClipHistory.maxPins) Pins. Löse erst einen anderen."
+            hint = String(localized: "Höchstens \(ClipHistory.maxPins) Pins. Löse erst einen anderen.")
         case .notAllowedForSensitive:
-            hint = "Passwörter können nicht angepinnt werden."
+            hint = String(localized: "Passwörter können nicht angepinnt werden.")
         default:
             hint = nil
         }
@@ -165,7 +165,7 @@ final class AppModel: ObservableObject {
         do {
             try storage.save(history)
         } catch {
-            hint = "Konnte den Verlauf nicht speichern."
+            hint = String(localized: "Konnte den Verlauf nicht speichern.")
         }
     }
 }
