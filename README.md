@@ -3,7 +3,7 @@
 Eine kleine Menüleisten-App für macOS: Sie merkt sich die letzten **10** Dinge, die du kopiert hast (Texte, Bilder, Dateien). Mit **⌥⌘V** öffnest du die Liste, drückst eine Zahl von 1 bis 0, und der Eintrag wird eingefügt. Wichtige Einträge kannst du anpinnen (höchstens 5), sie bleiben, bis du sie löst.
 
 - Alles bleibt lokal auf deinem Mac, keine Cloud, kein Tracking.
-- Als Passwort markierte Inhalte werden nicht aufgenommen.
+- Passwörter (z. B. aus Apples App „Passwörter“) erscheinen nur maskiert, werden nie gespeichert und nach 60 Sekunden aus TenClip entfernt, ebenso aus der Zwischenablage, falls dort noch unverändert. Details: [Datenschutz](docs/DATENSCHUTZ.md)
 
 **Status:** Version 1.0 ist veröffentlicht ([Release v1.0.0](https://github.com/smannewitz-sys/mac-zwischenablage/releases/tag/v1.0.0)): Texte, Bilder (z. B. Screenshots) und Dateien, ⌥⌘V öffnet das Schnellfenster, eine Zahl fügt direkt ein. 10 Plätze, Pins (max. 5), Passwortschutz, Speicherung. Als Nächstes: Feinschliff (M5).
 
