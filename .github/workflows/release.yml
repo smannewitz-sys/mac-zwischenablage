@@ -1,0 +1,64 @@
+name: Release
+
+# Wird ausgelöst, wenn ein Versions-Tag wie v1.0.0 gepusht wird.
+# Baut und signiert TenClip, packt es als ZIP und veröffentlicht ein GitHub-Release
+# mit den Release-Notes aus docs/release-notes/<tag>.md.
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Tests
+        run: swift test
+
+      - name: Signatur-Zertifikat laden
+        env:
+          CERT_P12: ${{ secrets.TENCLIP_CERT_P12 }}
+          CERT_PASSWORD: ${{ secrets.TENCLIP_CERT_PASSWORD }}
+        run: |
+          if [ -z "$CERT_P12" ]; then
+            echo "Kein Zertifikat hinterlegt, Ad-hoc-Signatur."
+            exit 0
+          fi
+          KEYCHAIN="$RUNNER_TEMP/tenclip.keychain-db"
+          KEYCHAIN_PASSWORD="$(openssl rand -hex 16)"
+          echo "$CERT_P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security set-keychain-settings -lut 3600 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security import "$RUNNER_TEMP/cert.p12" -k "$KEYCHAIN" -P "$CERT_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN" > /dev/null
+          security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
+          openssl pkcs12 -in "$RUNNER_TEMP/cert.p12" -passin "pass:$CERT_PASSWORD" -nokeys -clcerts -out "$RUNNER_TEMP/cert.pem" 2>/dev/null \
+            || openssl pkcs12 -legacy -in "$RUNNER_TEMP/cert.p12" -passin "pass:$CERT_PASSWORD" -nokeys -clcerts -out "$RUNNER_TEMP/cert.pem"
+          sudo security add-trusted-cert -d -r trustRoot -p codeSign -k /Library/Keychains/System.keychain "$RUNNER_TEMP/cert.pem"
+          rm "$RUNNER_TEMP/cert.p12" "$RUNNER_TEMP/cert.pem"
+          IDENTITY="$(security find-identity -p codesigning "$KEYCHAIN" | awk '/\)/ {print $2; exit}')"
+          echo "SIGN_IDENTITY=$IDENTITY" >> "$GITHUB_ENV"
+          echo "SIGN_KEYCHAIN=$KEYCHAIN" >> "$GITHUB_ENV"
+
+      - name: App bauen
+        run: ./scripts/build-app.sh
+
+      - name: App einpacken
+        run: ditto -c -k --keepParent build/TenClip.app build/TenClip.zip
+
+      - name: Release veröffentlichen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          NOTES="docs/release-notes/$TAG.md"
+          [ -f "$NOTES" ] || { echo "Release-Notes $NOTES fehlen"; exit 1; }
+          gh release create "$TAG" build/TenClip.zip \
+            --title "TenClip ${TAG#v}" \
+            --notes-file "$NOTES"
