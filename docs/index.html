@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<script>document.documentElement.classList.add('js');</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TenClip · Die letzten 10 Kopien auf deinem Mac</title>
+<meta name="description" content="TenClip ist eine kleine Menüleisten-App für macOS. Sie merkt sich die letzten 10 Dinge, die du kopiert hast. ⌥⌘V öffnet die Liste, eine Zahl fügt ein. Kostenlos, Open Source, alles bleibt auf deinem Mac.">
+<link rel="canonical" href="https://smannewitz-sys.github.io/mac-zwischenablage/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:title" content="TenClip · Die letzten 10 Kopien auf deinem Mac">
+<meta property="og:description" content="Menüleisten-App für macOS: ⌥⌘V öffnet deine letzten 10 Kopien, eine Zahl fügt ein. Kostenlos, Open Source, alles lokal.">
+<meta property="og:image" content="https://smannewitz-sys.github.io/mac-zwischenablage/assets/tenclip-icon.png">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/tenclip-icon.png">
+<link rel="preload" href="assets/fonts/PublicSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/PublicSans-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Schrift: Public Sans (SIL Open Font License), selbst gehostet, keine externen Verbindungen */
+@font-face { font-family: "Public Sans"; src: url("assets/fonts/PublicSans-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Public Sans"; src: url("assets/fonts/PublicSans-Italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Public Sans"; src: url("assets/fonts/PublicSans-Medium.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Public Sans"; src: url("assets/fonts/PublicSans-SemiBold.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Public Sans"; src: url("assets/fonts/PublicSans-Bold.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+
+/* Farben und Maße wie auf smannewitz-sys.github.io (Mannewitz Design System, dunkel),
+   ergänzt um App-Elemente: Glas, Leuchten, größere Rundungen. */
+:root {
+  --surface: #000000;
+  --surface-muted: #1c1c1e;
+  --surface-raised: #2c2c2e;
+  --ink: #f5f5f7;
+  --ink-muted: #a1a1a6;
+  --hairline: #38383c;
+  --accent: #0a84ff;
+  --accent-fill: #0071e3;
+  --accent-ink: #ffffff;
+  --sans: "Public Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --radius-md: 12px; --radius-lg: 24px; --radius-xl: 32px; --radius-pill: 980px;
+  --space-2: 8px; --space-3: 16px; --space-4: 24px; --space-5: 40px; --space-6: 64px; --space-7: 112px;
+  --ease-out: cubic-bezier(.2, .7, .2, 1);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 76px; }
+body { margin: 0; background: var(--surface); color: var(--ink); font-family: var(--sans); font-size: 17px; line-height: 27px; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+a { color: inherit; text-decoration: none; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+p { margin: 0; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-inline: max(16px, env(safe-area-inset-left, 0px)); }
+@media (min-width: 720px) { .wrap { padding-inline: 32px; } }
+.label { font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.muted { color: var(--ink-muted); }
+.skip { position: absolute; left: 16px; top: -48px; z-index: 20; padding: 8px 14px; border-radius: 8px; background: var(--accent-fill); color: #fff; font-size: 14px; font-weight: 600; }
+.skip:focus { top: 12px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Kopfzeile: Glas statt fester Fläche */
+header.top { position: sticky; top: 0; z-index: 10; background: rgba(0,0,0,.72); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid rgba(255,255,255,.08); }
+header.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 56px; gap: var(--space-3); }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 17px; letter-spacing: -0.01em; }
+.brand img { width: 30px; height: 30px; }
+nav.main { display: flex; align-items: center; gap: var(--space-4); font-size: 14px; color: var(--ink-muted); }
+nav.main a:hover { color: var(--ink); }
+nav.main .pill { color: var(--accent-ink); background: var(--accent-fill); border-radius: var(--radius-pill); padding: 4px 14px; font-weight: 500; }
+nav.main .pill:hover { color: #fff; filter: brightness(1.1); }
+@media (max-width: 640px) { nav.main .opt { display: none; } nav.main { gap: var(--space-3); } }
+
+/* Buttons wie auf der Homepage */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 12px 26px; border-radius: var(--radius-pill); font-size: 16px; font-weight: 500; border: 1px solid transparent; }
+.btn svg { width: 18px; height: 18px; }
+.btn-primary { background: var(--accent-fill); color: var(--accent-ink); box-shadow: 0 8px 30px -8px rgba(10,132,255,.6); }
+.btn-primary:hover { filter: brightness(1.08); }
+.btn-ghost { border-color: var(--hairline); color: var(--ink); }
+.btn-ghost:hover { background: var(--surface-muted); }
+
+/* Hero: zentriert, App-Symbol mit Leuchten */
+.hero { position: relative; text-align: center; padding-block: var(--space-6) var(--space-5); }
+.hero::before { content: ""; position: absolute; inset: -120px 0 auto; height: 720px; z-index: -1; pointer-events: none;
+  background: radial-gradient(600px 380px at 50% 30%, rgba(10,132,255,.28), rgba(10,132,255,0) 70%); }
+.app-icon { width: 148px; height: 148px; margin: 0 auto; display: block; filter: drop-shadow(0 24px 48px rgba(10,132,255,.35)) drop-shadow(0 8px 16px rgba(0,0,0,.6)); }
+.hero h1 { margin-top: var(--space-4); font-size: clamp(48px, 9vw, 88px); line-height: 1; font-weight: 700; letter-spacing: -0.04em; }
+.hero .tagline { margin-top: var(--space-3); font-size: clamp(24px, 3.6vw, 34px); line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; }
+.hero .tagline em { font-style: italic; font-weight: 400; color: var(--accent); }
+.hero .lede { margin: var(--space-4) auto 0; max-width: 34em; font-size: 20px; line-height: 30px; color: var(--ink-muted); }
+.hero .ctas { margin-top: var(--space-5); display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
+.hero .meta { margin-top: var(--space-3); font-size: 14px; color: var(--ink-muted); }
+.hero .meta span + span::before { content: "·"; margin: 0 8px; }
+
+/* Bühne: nachgebauter Mac-Bildschirm mit Schnellfenster (HTML/CSS, kein Foto) */
+.stage { position: relative; margin: var(--space-5) auto 0; max-width: 960px; aspect-ratio: 16 / 10; border-radius: 22px; overflow: hidden;
+  border: 1px solid rgba(255,255,255,.12);
+  background:
+    radial-gradient(80% 90% at 15% 10%, #1a4f9c 0%, rgba(26,79,156,0) 60%),
+    radial-gradient(70% 80% at 90% 100%, #0a2a5e 0%, rgba(10,42,94,0) 60%),
+    linear-gradient(160deg, #0b1f3f, #05070d);
+  box-shadow: 0 40px 120px -30px rgba(10,132,255,.35), 0 30px 60px -20px rgba(0,0,0,.8); text-align: left; }
+.menubar { height: 28px; display: flex; align-items: center; justify-content: space-between; padding-inline: 14px; font-size: 13px; background: rgba(0,0,0,.35); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); color: rgba(255,255,255,.9); }
+.menubar .left { display: flex; gap: 18px; font-weight: 600; }
+.menubar .left span + span { font-weight: 400; }
+.menubar .right { display: flex; align-items: center; gap: 14px; }
+.menubar .tray { display: inline-flex; padding: 2px 5px; border-radius: 5px; background: rgba(255,255,255,.18); }
+.menubar .tray img { width: 16px; height: 16px; filter: invert(1); display: block; }
+.doc-window { position: absolute; left: 7%; top: 14%; width: 58%; height: 72%; border-radius: 14px; background: #1e1e20; border: 1px solid rgba(255,255,255,.1); box-shadow: 0 30px 60px -20px rgba(0,0,0,.7); }
+.doc-window .bar { height: 38px; display: flex; align-items: center; gap: 8px; padding-left: 14px; border-bottom: 1px solid rgba(255,255,255,.06); }
+.doc-window .bar i { width: 12px; height: 12px; border-radius: 50%; background: #ff5f57; display: block; }
+.doc-window .bar i:nth-child(2) { background: #febc2e; }
+.doc-window .bar i:nth-child(3) { background: #28c840; }
+.doc-window .body { padding: 22px 26px; font-size: clamp(11px, 1.5vw, 15px); line-height: 1.7; color: rgba(255,255,255,.82); }
+.doc-window .body b { display: block; font-size: 1.3em; margin-bottom: 8px; color: #fff; }
+.doc-window .line { height: .62em; border-radius: 4px; background: rgba(255,255,255,.08); margin-top: .9em; }
+.caret { display: inline-block; width: 2px; height: 1.15em; background: var(--accent); vertical-align: -0.2em; margin-left: 1px; }
+@media (prefers-reduced-motion: no-preference) { .caret { animation: blink 1.1s steps(1) infinite; } }
+@keyframes blink { 50% { opacity: 0; } }
+
+.panel { position: absolute; left: 39%; top: 33%; width: min(54%, 420px); border-radius: 14px; padding: 10px;
+  background: rgba(40,40,44,.78); backdrop-filter: blur(30px) saturate(160%); -webkit-backdrop-filter: blur(30px) saturate(160%);
+  border: 1px solid rgba(255,255,255,.14); box-shadow: 0 30px 70px -10px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,255,255,.08);
+  font-size: clamp(10px, 1.35vw, 13.5px); line-height: 1.35; }
+.panel ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.panel li { display: flex; align-items: center; gap: 8px; padding: .42em .55em; border-radius: 7px; color: #f2f2f4; white-space: nowrap; }
+.panel li.sel { background: rgba(10,132,255,.32); }
+.panel .k { width: 1.1em; font-family: var(--mono); color: rgba(255,255,255,.5); text-align: center; flex: none; }
+.panel .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.panel .ico { width: 1.15em; height: 1.15em; flex: none; color: rgba(255,255,255,.55); }
+.panel .thumb { width: 3em; height: 2em; flex: none; border-radius: 3px; background: linear-gradient(135deg, #3a7bd5, #6dd5fa 55%, #f7d08a); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
+.panel .file { width: 1.5em; height: 1.5em; flex: none; border-radius: 3px; background: linear-gradient(#f2f2f2, #d6d6d6); position: relative; }
+.panel .file::after { content: "PDF"; position: absolute; inset: auto 0 2px; font-size: .45em; font-weight: 700; text-align: center; color: #d0342c; }
+.panel hr { border: 0; border-top: 1px solid rgba(255,255,255,.12); margin: 8px 2px 6px; }
+.panel .foot { font-size: .86em; color: rgba(255,255,255,.5); padding-inline: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.keys-float { position: absolute; right: 5%; top: 13%; display: flex; gap: 8px; }
+@media (max-width: 640px) {
+  .stage { aspect-ratio: 4 / 5; }
+  .doc-window { left: 5%; width: 90%; top: 12%; height: 50%; }
+  .panel { left: 6%; width: 88%; top: 40%; font-size: 12px; }
+  .keys-float { top: auto; bottom: 4%; right: 50%; transform: translateX(50%); }
+  .menubar .left span:nth-child(n+3) { display: none; }
+}
+.stage-note { margin-top: var(--space-3); font-size: 13px; color: var(--ink-muted); }
+
+/* Tastenkappen */
+kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 2.2em; height: 2.2em; padding: 0 .55em; border-radius: 9px; font-family: var(--sans); font-size: 15px; font-weight: 600; color: var(--ink);
+  background: linear-gradient(180deg, #3a3a3e, #26262a); border: 1px solid rgba(255,255,255,.14); box-shadow: 0 2px 0 #111, 0 6px 14px -4px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.12); }
+.keys-float kbd { font-size: clamp(12px, 2vw, 20px); }
+
+/* Abschnitte */
+section.block { padding-top: var(--space-7); }
+.sec-head { max-width: 40em; margin-bottom: var(--space-5); }
+.sec-head h2 { margin-top: var(--space-2); font-size: clamp(30px, 4.6vw, 48px); line-height: 1.1; font-weight: 700; letter-spacing: -0.03em; }
+.sec-head h2 em { font-style: italic; font-weight: 400; color: var(--ink-muted); }
+.sec-head p { margin-top: var(--space-3); color: var(--ink-muted); font-size: 19px; line-height: 29px; }
+.center { text-align: center; margin-inline: auto; }
+
+/* Drei Schritte */
+.steps { display: grid; gap: var(--space-3); grid-template-columns: 1fr; counter-reset: step; }
+@media (min-width: 820px) { .steps { grid-template-columns: repeat(3, 1fr); } }
+.step { padding: var(--space-4); border-radius: var(--radius-lg); background: var(--surface-muted); border: 1px solid rgba(255,255,255,.08); }
+.step .n { display: inline-flex; width: 32px; height: 32px; align-items: center; justify-content: center; border-radius: 50%; background: rgba(10,132,255,.16); color: var(--accent); font-weight: 700; font-size: 15px; }
+.step h3 { margin-top: var(--space-3); font-size: 21px; line-height: 28px; font-weight: 600; }
+.step p { margin-top: var(--space-2); color: var(--ink-muted); font-size: 16px; line-height: 24px; }
+.step .kbds { margin-top: var(--space-3); display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* Funktionen: Kacheln wie auf der Homepage, mit Symbol */
+.features { display: grid; gap: var(--space-3); grid-template-columns: 1fr; }
+@media (min-width: 600px) { .features { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 920px) { .features { grid-template-columns: repeat(3, 1fr); } }
+.feature { position: relative; padding: var(--space-4); border-radius: var(--radius-lg); border: 1px solid rgba(255,255,255,.09);
+  background: linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.015) 45%, rgba(255,255,255,0)), var(--surface-muted);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 12px 32px -8px rgba(0,0,0,.6); }
+.feature .sym { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: linear-gradient(160deg, #2f8cff, #0058c8); box-shadow: 0 8px 20px -6px rgba(10,132,255,.6); }
+.feature .sym svg { width: 22px; height: 22px; color: #fff; }
+.feature h3 { margin-top: var(--space-3); font-size: 19px; line-height: 26px; font-weight: 600; }
+.feature p { margin-top: 6px; font-size: 15px; line-height: 23px; color: var(--ink-muted); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .feature { transition: transform .35s var(--ease-out), border-color .35s var(--ease-out); }
+  .feature:hover { transform: translateY(-4px); border-color: rgba(10,132,255,.5); }
+}
+
+/* Tastatur-Übersicht */
+.shortcuts { border-radius: var(--radius-xl); background: var(--surface-muted); border: 1px solid rgba(255,255,255,.08); padding: var(--space-3) var(--space-4); }
+.shortcuts dl { margin: 0; display: grid; grid-template-columns: 1fr; }
+@media (min-width: 720px) { .shortcuts dl { grid-template-columns: 1fr 1fr; column-gap: var(--space-5); } }
+.shortcuts div { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding-block: 14px; border-bottom: 1px solid var(--hairline); }
+.shortcuts dt { display: flex; gap: 6px; flex: none; }
+.shortcuts dd { margin: 0; color: var(--ink-muted); font-size: 15px; text-align: right; }
+
+/* Datenschutz */
+.privacy { position: relative; overflow: hidden; border-radius: var(--radius-xl); padding: var(--space-5); border: 1px solid rgba(255,255,255,.09);
+  background: radial-gradient(120% 140% at 0% 0%, rgba(10,132,255,.2), rgba(10,132,255,0) 55%), var(--surface-muted); }
+@media (min-width: 820px) { .privacy { padding: var(--space-6); display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: var(--space-6); } }
+.privacy .shield { width: 64px; height: 64px; color: var(--accent); }
+.privacy h2 { margin-top: var(--space-3); font-size: clamp(28px, 4vw, 40px); line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; }
+.privacy .intro { margin-top: var(--space-3); color: var(--ink-muted); }
+.checks { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; gap: var(--space-3); }
+@media (min-width: 820px) { .checks { margin-top: 0; } }
+.checks li { display: grid; grid-template-columns: 24px 1fr; gap: 12px; font-size: 16px; line-height: 24px; }
+.checks svg { width: 22px; height: 22px; color: #30d158; margin-top: 1px; }
+.checks b { font-weight: 600; }
+.checks span { color: var(--ink-muted); }
+code { font-family: var(--mono); font-size: .88em; background: rgba(255,255,255,.08); padding: 1px 6px; border-radius: 6px; }
+
+/* Installation */
+.install { display: grid; gap: var(--space-4); grid-template-columns: 1fr; }
+@media (min-width: 900px) { .install { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; } }
+.howto { list-style: none; margin: 0; padding: 0; counter-reset: i; border-top: 1px solid var(--hairline); }
+.howto li { counter-increment: i; display: grid; grid-template-columns: 40px 1fr; gap: var(--space-3); padding-block: var(--space-3); border-bottom: 1px solid var(--hairline); }
+.howto li::before { content: counter(i); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 700; color: var(--accent); background: rgba(10,132,255,.14); }
+.howto b { font-weight: 600; }
+.howto p { color: var(--ink-muted); font-size: 15px; line-height: 23px; margin-top: 4px; }
+.callout { border-radius: var(--radius-lg); padding: var(--space-4); background: rgba(255,159,10,.08); border: 1px solid rgba(255,159,10,.28); }
+.callout h3 { font-size: 17px; font-weight: 600; display: flex; gap: 10px; align-items: center; }
+.callout h3 svg { width: 20px; height: 20px; color: #ff9f0a; }
+.callout p { margin-top: var(--space-2); font-size: 15px; line-height: 23px; color: var(--ink-muted); }
+.callout p b { color: var(--ink); font-weight: 600; }
+.req { margin-top: var(--space-3); border-radius: var(--radius-lg); padding: var(--space-4); background: var(--surface-muted); border: 1px solid rgba(255,255,255,.08); font-size: 15px; line-height: 23px; }
+.req h3 { font-size: 17px; font-weight: 600; }
+.req ul { margin: var(--space-2) 0 0; padding-left: 18px; color: var(--ink-muted); }
+
+/* Abschluss */
+.closing { margin-top: var(--space-7); text-align: center; padding: var(--space-6) var(--space-4); border-radius: var(--radius-xl); border: 1px solid rgba(255,255,255,.09);
+  background: radial-gradient(60% 120% at 50% 0%, rgba(10,132,255,.25), rgba(10,132,255,0) 70%), var(--surface-muted); }
+.closing img { width: 84px; height: 84px; }
+.closing h2 { margin-top: var(--space-3); font-size: clamp(28px, 4vw, 40px); line-height: 1.15; font-weight: 700; letter-spacing: -0.02em; }
+.closing p { margin: var(--space-3) auto 0; max-width: 32em; color: var(--ink-muted); }
+.closing .ctas { margin-top: var(--space-4); display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
+
+footer { margin-top: var(--space-6); border-top: 1px solid var(--hairline); padding-block: var(--space-5) var(--space-6); font-size: 14px; color: var(--ink-muted); }
+footer .row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3); }
+footer nav { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+footer a:hover { color: var(--ink); }
+
+/* Einblenden beim Scrollen, nur mit JS und ohne "Bewegung reduzieren" */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes fade-up { from { opacity: 0; transform: translateY(18px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+  .js .hero > * { animation: fade-up .9s var(--ease-out) both; }
+  .js .hero > :nth-child(2) { animation-delay: .06s; } .js .hero > :nth-child(3) { animation-delay: .12s; }
+  .js .hero > :nth-child(4) { animation-delay: .18s; } .js .hero > :nth-child(5) { animation-delay: .24s; }
+  .js .hero > :nth-child(n+6) { animation-delay: .3s; }
+  .js .panel { animation: pop .7s .9s var(--ease-out) both; }
+  @keyframes pop { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
+  .js .reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s var(--ease-out), transform .8s var(--ease-out); }
+  .js .reveal.visible { opacity: 1; transform: none; }
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path fill="currentColor" d="M15.5 2.5 21.5 8.5 19.8 10.2 18.4 9.6 14.8 13.2 15.2 17.4 13.6 19 9.4 14.8 4 20.2 3.8 20 9.2 14.6 5 10.4 6.6 8.8 10.8 9.2 14.4 5.6 13.8 4.2Z"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><path fill="currentColor" d="M8 7a5 5 0 1 1 4.6 7H12l-1.5 1.5H8.5V17.5H6.5v2H3v-3.4l5.2-5.2A5 5 0 0 1 8 7Zm6.5-1.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor" opacity=".18"/><path d="m7.5 12.3 3 3 6-6.3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8.5 7-5 5 5 5m7-10 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<a class="skip" href="#start">Zum Inhalt springen</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#start"><img src="assets/tenclip-icon.png" alt="" width="30" height="30">TenClip</a>
+    <nav class="main" aria-label="Hauptnavigation">
+      <a href="#funktionen" class="opt">Funktionen</a>
+      <a href="#datenschutz" class="opt">Datenschutz</a>
+      <a href="#installation">Installation</a>
+      <a class="pill" href="https://github.com/smannewitz-sys/mac-zwischenablage/releases/latest">Laden</a>
+    </nav>
+  </div>
+</header>
+
+<main id="start">
+  <div class="wrap">
+
+    <section class="hero">
+      <img class="app-icon" src="assets/tenclip-icon.png" alt="TenClip-App-Symbol: blauer Kartenstapel mit der Zahl 10" width="148" height="148">
+      <h1>TenClip</h1>
+      <p class="tagline">Deine letzten zehn Kopien. <em>Eine Taste entfernt.</em></p>
+      <p class="lede">Eine kleine Menüleisten-App für den Mac. Sie merkt sich die letzten 10 Dinge, die du kopiert hast: Texte, Bilder und Dateien. <b style="color:var(--ink);font-weight:600">⌥⌘V</b> öffnet die Liste, eine Zahl fügt ein.</p>
+      <div class="ctas">
+        <a class="btn btn-primary" href="https://github.com/smannewitz-sys/mac-zwischenablage/releases/latest"><svg aria-hidden="true"><use href="#i-down"/></svg>Für macOS laden</a>
+        <a class="btn btn-ghost" href="https://github.com/smannewitz-sys/mac-zwischenablage"><svg aria-hidden="true"><use href="#i-code"/></svg>Quellcode auf GitHub</a>
+      </div>
+      <p class="meta"><span>Kostenlos</span><span>Open Source (MIT)</span><span>macOS 26 oder neuer</span></p>
+
+      <div class="stage" role="img" aria-label="Darstellung: Ein Textdokument auf dem Mac, darüber das TenClip-Schnellfenster mit nummerierten Einträgen von 1 bis 5.">
+        <div class="menubar" aria-hidden="true">
+          <div class="left"><span>Notizen</span><span>Ablage</span><span>Bearbeiten</span></div>
+          <div class="right"><span class="tray"><img src="assets/menubar-icon.png" alt=""></span></div>
+        </div>
+        <div class="doc-window" aria-hidden="true">
+          <div class="bar"><i></i><i></i><i></i></div>
+          <div class="body">
+            <b>Einkauf für Samstag</b>
+            Liebe Grüße und bis bald,<br>
+            <span class="caret"></span>
+            <div class="line" style="width:86%"></div>
+            <div class="line" style="width:64%"></div>
+            <div class="line" style="width:72%"></div>
+          </div>
+        </div>
+        <div class="keys-float" aria-hidden="true"><kbd>⌥</kbd><kbd>⌘</kbd><kbd>V</kbd></div>
+        <div class="panel" aria-hidden="true">
+          <ol>
+            <li class="sel"><span class="k">1</span><span class="t">Treffen am Donnerstag im Büro</span></li>
+            <li><span class="k">2</span><span class="thumb"></span><span class="t">Bild</span></li>
+            <li><span class="k">3</span><span class="t">•••••••• (Passwort, verschwindet nach 60 s)</span><svg class="ico"><use href="#i-key"/></svg></li>
+            <li><span class="k">4</span><span class="file"></span><span class="t">Rechnung.pdf</span></li>
+            <li><span class="k">5</span><span class="t">Mit freundlichen Grüßen</span><svg class="ico"><use href="#i-pin"/></svg></li>
+          </ol>
+          <hr>
+          <div class="foot">1–0 einfügen · ↑↓ ↩ · ⌘P anpinnen · ⌫ löschen · esc</div>
+        </div>
+      </div>
+      <p class="stage-note">Darstellung des Schnellfensters mit Beispielinhalten.</p>
+    </section>
+
+    <section class="block reveal" aria-labelledby="so-gehts">
+      <div class="sec-head center">
+        <span class="label">So geht’s</span>
+        <h2 id="so-gehts">Kopieren wie immer.<br><em>Einfügen in Sekunden.</em></h2>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <span class="n">1</span>
+          <h3>Kopieren wie gewohnt</h3>
+          <p>TenClip läuft still in der Menüleiste und merkt sich, was du kopierst. Kein Dock-Symbol, kein Fenster im Weg.</p>
+          <div class="kbds"><kbd>⌘</kbd><kbd>C</kbd></div>
+        </div>
+        <div class="step">
+          <span class="n">2</span>
+          <h3>Liste öffnen</h3>
+          <p>Drück ⌥⌘V, egal in welcher App. Das Schnellfenster erscheint direkt an der Maus.</p>
+          <div class="kbds"><kbd>⌥</kbd><kbd>⌘</kbd><kbd>V</kbd></div>
+        </div>
+        <div class="step">
+          <span class="n">3</span>
+          <h3>Zahl drücken</h3>
+          <p>Taste 1 bis 0 wählt den Eintrag. TenClip fügt ihn genau dort ein, wo dein Cursor steht.</p>
+          <div class="kbds"><kbd>1</kbd><kbd>…</kbd><kbd>0</kbd></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block reveal" id="funktionen" aria-labelledby="funktionen-h">
+      <div class="sec-head">
+        <span class="label">Funktionen</span>
+        <h2 id="funktionen-h">Genau zehn.<br><em>Nicht mehr, nicht weniger.</em></h2>
+        <p>TenClip macht eine Sache und versucht, sie richtig gut zu machen.</p>
+      </div>
+      <div class="features">
+        <article class="feature">
+          <div class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="13" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.8" opacity=".6"/><rect x="4" y="6" width="13" height="16" rx="3" fill="currentColor"/></svg></div>
+          <h3>Die letzten 10</h3>
+          <p>Neues kommt oben dazu, das Älteste fällt unten raus. Kopierst du etwas doppelt, rückt es einfach nach oben.</p>
+        </article>
+        <article class="feature">
+          <div class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pin"/></svg></div>
+          <h3>Anpinnen</h3>
+          <p>Bis zu 5 Einträge bleiben fest in der Liste, bis du sie löst. Ideal für Adressen, Grußformeln oder Textbausteine.</p>
+        </article>
+        <article class="feature">
+          <div class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m5 17 5-5 3 3 2-2 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="16" cy="9" r="1.6" fill="currentColor"/></svg></div>
+          <h3>Texte, Bilder, Dateien</h3>
+          <p>Auch Screenshots und Bilder landen im Verlauf, mit kleiner Vorschau. Bei Dateien aus dem Finder merkt sich TenClip nur den Pfad.</p>
+        </article>
+        <article class="feature">
+          <div class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 10h1m3 0h1m3 0h1m3 0h1M8 14h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div>
+          <h3>Komplett per Tastatur</h3>
+          <p>⌥⌘V, Zahl, fertig. Oder mit den Pfeiltasten wählen, mit ⌘P anpinnen und mit ⌫ löschen.</p>
+        </article>
+        <article class="feature">
+          <div class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-key"/></svg></div>
+          <h3>Passwörter bleiben geheim</h3>
+          <p>Passwörter, etwa aus Apples App „Passwörter“, erscheinen nur als ••••••••, werden nie gespeichert und sind nach 60 Sekunden wieder weg.</p>
+        </article>
+        <article class="feature">
+          <div class="sym"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.3 7.5 9.5 4.4-1.2 7.5-4.9 7.5-9.5V6Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.8 12 2.2 2.2 4.2-4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <h3>Alles bleibt auf deinem Mac</h3>
+          <p>Keine Cloud, kein Konto, kein Tracking. TenClip baut keine Verbindung ins Internet auf.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="block reveal" aria-labelledby="tasten-h">
+      <div class="sec-head">
+        <span class="label">Tastatur</span>
+        <h2 id="tasten-h">Alle Tasten <em>auf einen Blick.</em></h2>
+      </div>
+      <div class="shortcuts">
+        <dl>
+          <div><dt><kbd>⌥</kbd><kbd>⌘</kbd><kbd>V</kbd></dt><dd>Schnellfenster öffnen</dd></div>
+          <div><dt><kbd>1</kbd><kbd>…</kbd><kbd>0</kbd></dt><dd>Eintrag 1 bis 10 einfügen</dd></div>
+          <div><dt><kbd>↑</kbd><kbd>↓</kbd><kbd>↩</kbd></dt><dd>Eintrag wählen und einfügen</dd></div>
+          <div><dt><kbd>⌘</kbd><kbd>P</kbd></dt><dd>Anpinnen oder lösen</dd></div>
+          <div><dt><kbd>⌫</kbd></dt><dd>Eintrag löschen</dd></div>
+          <div><dt><kbd>esc</kbd></dt><dd>Schließen, nichts einfügen</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="block reveal" id="datenschutz" aria-labelledby="datenschutz-h">
+      <div class="privacy">
+        <div>
+          <svg class="shield" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4 5.7v5.8c0 5 3.4 9 8 10.3 4.6-1.3 8-5.3 8-10.3V5.7Z" fill="currentColor" opacity=".18"/><path d="M12 2.5 4 5.7v5.8c0 5 3.4 9 8 10.3 4.6-1.3 8-5.3 8-10.3V5.7Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="m8.6 12 2.4 2.4 4.4-4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="label" style="display:block;margin-top:16px">Datenschutz</span>
+          <h2 id="datenschutz-h">Deine Zwischenablage gehört dir.</h2>
+          <p class="intro">In der Zwischenablage landen oft private Dinge. Darum bleibt bei TenClip alles lokal, und der Quellcode ist offen: Jeder kann nachsehen, was die App tut.</p>
+        </div>
+        <ul class="checks">
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><div><b>Keine Netzwerkverbindungen.</b> <span>Kein Server, keine Cloud, keine Analyse- oder Tracking-Bibliotheken.</span></div></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><div><b>Nur das Nötigste wird gespeichert.</b> <span>Pins und der aktuelle Verlauf liegen in <code>~/Library/Application Support/TenClip/</code>. Fällt ein Bild aus der Liste, wird seine Datei sofort gelöscht.</span></div></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><div><b>Passwörter werden nie gespeichert.</b> <span>Sie sind nur maskiert sichtbar, nicht anpinnbar und nach 60 Sekunden aus TenClip entfernt.</span></div></li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg><div><b>Kurzlebige Inhalte bleiben draußen.</b> <span>Was Apps als vorübergehend oder automatisch erzeugt kennzeichnen, nimmt TenClip gar nicht erst auf.</span></div></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="block reveal" id="installation" aria-labelledby="installation-h">
+      <div class="sec-head">
+        <span class="label">Installation</span>
+        <h2 id="installation-h">In wenigen Schritten <em>startklar.</em></h2>
+      </div>
+      <div class="install">
+        <ol class="howto">
+          <li><div><b>TenClip laden</b><p>Auf der <a href="https://github.com/smannewitz-sys/mac-zwischenablage/releases/latest" style="color:var(--accent)">Download-Seite bei GitHub</a> die ZIP-Datei laden und im Finder per Doppelklick entpacken.</p></div></li>
+          <li><div><b>In „Programme“ ziehen</b><p>Ziehe TenClip in den Ordner Programme und starte die App per Doppelklick.</p></div></li>
+          <li><div><b>Beim ersten Start erlauben</b><p>Siehe Hinweis rechts. Das ist nur einmal nötig.</p></div></li>
+          <li><div><b>„Direkt einfügen“ einschalten</b><p>Damit TenClip selbst an der Cursorstelle einfügen kann, unter Systemeinstellungen → Datenschutz &amp; Sicherheit → Bedienungshilfen den Schalter bei TenClip einschalten. Ohne diese Freigabe drückst du nach der Auswahl einfach selbst ⌘V.</p></div></li>
+        </ol>
+        <div>
+          <div class="callout">
+            <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4.5M12 17.2v.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Hinweis zum ersten Start</h3>
+            <p>TenClip ist noch nicht von Apple beglaubigt. macOS meldet deshalb beim ersten Öffnen, dass die App nicht geprüft werden konnte. So erlaubst du sie einmalig:</p>
+            <p>In der Meldung <b>Fertig</b> klicken (nicht „In den Papierkorb legen“). Dann Apple-Menü → <b>Systemeinstellungen</b> → <b>Datenschutz &amp; Sicherheit</b>, ganz nach unten scrollen und bei TenClip auf <b>Dennoch öffnen</b> klicken. Mit Passwort oder Touch ID bestätigen.</p>
+            <p>Bitte schalte den Schutz von macOS dafür nicht ganz aus. Ausführliche Anleitung: <a href="https://github.com/smannewitz-sys/mac-zwischenablage/blob/main/docs/TESTEN.md" style="color:var(--accent)">TESTEN.md</a></p>
+          </div>
+          <div class="req">
+            <h3>Voraussetzungen</h3>
+            <ul>
+              <li>macOS 26 oder neuer</li>
+              <li>Kein Konto, keine Anmeldung</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing reveal" aria-labelledby="closing-h">
+      <img src="assets/tenclip-icon.png" alt="" width="84" height="84">
+      <h2 id="closing-h">Kostenlos und offen.</h2>
+      <p>TenClip ist Open Source unter der MIT-Lizenz. Fehler gefunden oder eine Idee? Schreib sie gern auf GitHub.</p>
+      <div class="ctas">
+        <a class="btn btn-primary" href="https://github.com/smannewitz-sys/mac-zwischenablage/releases/latest"><svg aria-hidden="true"><use href="#i-down"/></svg>Für macOS laden</a>
+        <a class="btn btn-ghost" href="https://github.com/smannewitz-sys/mac-zwischenablage/issues">Idee oder Fehler melden</a>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap row">
+    <span>TenClip · ein Projekt von <a href="https://smannewitz-sys.github.io/" style="color:var(--ink)">Stephan Mannewitz</a></span>
+    <nav aria-label="Rechtliches">
+      <a href="https://github.com/smannewitz-sys/mac-zwischenablage">GitHub</a>
+      <a href="https://github.com/smannewitz-sys/mac-zwischenablage/blob/main/LICENSE">MIT-Lizenz</a>
+      <a href="https://smannewitz-sys.github.io/impressum.html">Impressum</a>
+      <a href="https://smannewitz-sys.github.io/datenschutz.html">Datenschutzerklärung</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+  // Abschnitte beim Scrollen einblenden
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+    }), { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+  } else {
+    document.querySelectorAll('.reveal').forEach((el) => el.classList.add('visible'));
+  }
+</script>
+</body>
+</html>
