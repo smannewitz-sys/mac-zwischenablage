@@ -19,13 +19,19 @@
     <key>CFBundleIconFile</key>
     <string>AppIcon</string>
     <key>CFBundleDevelopmentRegion</key>
-    <string>de</string>
+    <string>en</string>
+    <!-- Sprachen: folgt der Systemsprache; Deutsch oder Englisch, sonst Englisch -->
+    <key>CFBundleLocalizations</key>
+    <array>
+        <string>de</string>
+        <string>en</string>
+    </array>
     <key>LSMinimumSystemVersion</key>
     <string>26.0</string>
     <!-- Nur Menüleiste, kein Dock-Symbol -->
     <key>LSUIElement</key>
     <true/>
     <key>NSHumanReadableCopyright</key>
-    <string>MIT-Lizenz</string>
+    <string>MIT License</string>
 </dict>
 </plist>

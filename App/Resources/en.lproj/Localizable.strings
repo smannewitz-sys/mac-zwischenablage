@@ -1,0 +1,38 @@
+/* TenClip – English. Keys are the German source texts in the code. */
+
+/* Hints */
+"Konnte das Bild nicht speichern." = "Couldn't save the image.";
+"Höchstens %lld Pins. Löse erst einen anderen." = "At most %lld pins. Unpin another one first.";
+"Passwörter können nicht angepinnt werden." = "Passwords can't be pinned.";
+"Konnte den Verlauf nicht speichern." = "Couldn't save the history.";
+
+/* Entry previews */
+"•••••••• (Passwort, verschwindet nach %lld s)" = "•••••••• (password, disappears after %lld s)";
+"Bild" = "Image";
+"Bild %lld × %lld" = "Image %lld × %lld";
+"Datei" = "File";
+"%@ + %lld weitere" = "%@ + %lld more";
+" (nicht mehr vorhanden)" = " (no longer available)";
+
+/* Menu bar window */
+"⌥⌘V ist schon von einer anderen App belegt. Das Schnellfenster lässt sich gerade nicht öffnen." = "⌥⌘V is already used by another app. The quick window can't be opened right now.";
+"Noch nichts kopiert. Kopiere einen Text mit ⌘C, dann erscheint er hier." = "Nothing copied yet. Copy some text with ⌘C and it will show up here.";
+"Schnellfenster: ⌥⌘V" = "Quick window: ⌥⌘V";
+"macOS erlaubt TenClip gerade nicht, die Zwischenablage zu lesen. Bitte in den Systemeinstellungen unter „Datenschutz & Sicherheit“ erlauben." = "macOS currently doesn't allow TenClip to read the clipboard. Please allow it in System Settings under “Privacy & Security”.";
+"Direkt einfügen ist aus. Gerade legt TenClip den Eintrag nur in die Zwischenablage." = "Direct paste is off. For now, TenClip only puts the entry on the clipboard.";
+"Einschalten" = "Turn On";
+"Verlauf leeren" = "Clear History";
+"Löscht alle Einträge außer den angepinnten" = "Removes all entries except pinned ones";
+"Alles löschen" = "Delete All";
+"Löscht auch die angepinnten Einträge" = "Also removes pinned entries";
+"Beenden" = "Quit";
+"Eintrag %@: %@" = "Entry %@: %@";
+"Passwort: wird nicht gespeichert und nach %lld Sekunden gelöscht" = "Password: never saved, deleted after %lld seconds";
+"Passwort" = "Password";
+"Lösen" = "Unpin";
+"Anpinnen" = "Pin";
+"Löschen" = "Delete";
+
+/* Quick window */
+"Noch nichts kopiert." = "Nothing copied yet.";
+"1–0 einfügen · ↑↓ ↩ · ⌘P anpinnen · ⌫ löschen · esc" = "1–0 paste · ↑↓ ↩ · ⌘P pin · ⌫ delete · esc";

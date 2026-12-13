@@ -18,6 +18,12 @@ mkdir -p "$APP/Contents/Resources"
 iconutil -c icns App/Resources/AppIcon.iconset -o "$APP/Contents/Resources/AppIcon.icns"
 cp App/Resources/MenuBar/MenuBarIconTemplate.png App/Resources/MenuBar/MenuBarIconTemplate@2x.png "$APP/Contents/Resources/"
 
+# Übersetzungen (Deutsch, Englisch)
+for LPROJ in App/Resources/*.lproj; do
+    cp -R "$LPROJ" "$APP/Contents/Resources/"
+done
+plutil -lint "$APP"/Contents/Resources/*.lproj/Localizable.strings
+
 # Signatur:
 # - Ist SIGN_IDENTITY gesetzt (im automatischen Build: eigenes, gleichbleibendes Zertifikat),
 #   wird damit signiert. Dann erkennt macOS neue Versionen als dieselbe App wieder,

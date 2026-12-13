@@ -117,3 +117,18 @@ Nach dem Start erscheint oben rechts in der Menüleiste das TenClip-Symbol. Es g
 | 26 | Pinne einen Screenshot an, beende TenClip und starte neu. | Der Screenshot ist noch da. |
 
 TenClip wieder entfernen: App beenden, aus **Programme** in den Papierkorb ziehen, und den Ordner `~/Library/Application Support/TenClip` löschen (Finder → Gehe zu → Gehe zum Ordner …).
+
+## Sprache: Deutsch und Englisch
+
+TenClip zeigt alle Texte (Menü, Schnellfenster, Hinweise) in der Sprache deines Macs. Unterstützt sind Deutsch und Englisch. Bei jeder anderen Systemsprache erscheint Englisch.
+
+So testest du Englisch, ohne den ganzen Mac umzustellen:
+
+1. TenClip beenden (Menüleisten-Symbol → „Beenden“).
+2. **Systemeinstellungen → Allgemein → Sprache & Region**, unten bei **Apps** auf **+** klicken.
+3. **TenClip** auswählen und als Sprache **English** wählen.
+4. TenClip wieder starten.
+5. Prüfen: Menü (z. B. „Clear History“, „Quit“), Schnellfenster mit ⌥⌘V (Fußzeile „1–0 paste · …“), Hinweise beim Anpinnen.
+6. Zurück auf Deutsch: Den Eintrag für TenClip dort wieder entfernen (oder „Deutsch“ wählen) und TenClip neu starten.
+
+Fällt dir ein deutsches Wort in der englischen Ansicht auf (oder umgekehrt), schick mir einfach einen Screenshot.
