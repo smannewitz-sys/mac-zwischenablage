@@ -1,36 +1,42 @@
-# TenClip auf dem eigenen Mac testen (Stand M4: Texte, Bilder, Dateien, Schnellfenster ⌥⌘V)
+# TenClip installieren und testen (Stand Version 1.0: Texte, Bilder, Dateien, Schnellfenster ⌥⌘V)
 
-Du brauchst **kein Xcode** und musst nichts programmieren. Es gibt zwei Wege. Weg A ist der einfachste.
+Du brauchst **kein Xcode** und musst nichts programmieren. Es gibt drei Wege. Weg A ist der normale.
 
-## Weg A: Fertige App von GitHub herunterladen (empfohlen)
+## Weg A: Veröffentlichte Version laden (empfohlen)
 
-GitHub baut die App bei jeder Änderung automatisch auf einem Mac in der Cloud und prüft sie mit Tests.
+Genau wie in den [Release-Notes zu 1.0](release-notes/v1.0.0.md) beschrieben:
+
+1. Öffne die [Download-Seite bei GitHub](https://github.com/smannewitz-sys/mac-zwischenablage/releases/latest) und klicke unten bei **Assets** auf **TenClip.zip**. In Safari liegt danach direkt die App **TenClip** im Ordner **Downloads** (Safari packt sie automatisch aus). Bei anderen Browsern liegt dort eine ZIP-Datei: einmal doppelklicken, dann erscheint TenClip.
+2. Ziehe **TenClip** aus **Downloads** in den Ordner **Programme**. Fragt macOS, ob die vorhandene TenClip ersetzt werden soll: **Ersetzen**.
+3. **Einmalig im Terminal freigeben.** TenClip ist noch nicht von Apple beglaubigt (notarisiert). Damit macOS die App starten lässt, öffne das Programm **Terminal** (⌘Leertaste, „Terminal“ tippen, ↩) und gib diese Zeile ein, dann ↩:
+   ```
+   xattr -dr com.apple.quarantine /Applications/TenClip.app
+   ```
+   Der Befehl entfernt nur bei TenClip die Markierung, die Browser an heruntergeladene Dateien hängen und die Gatekeeper prüft ([Eclectic Light, 11.08.2026](https://eclecticlight.co/2026/08/11/how-can-you-run-code-that-hasnt-been-notarised/)). Bitte **nicht** den Schutz von macOS ganz ausschalten (z. B. „Apps erlauben von: Überall“).
+4. TenClip per Doppelklick starten. Oben rechts in der Menüleiste erscheint das TenClip-Symbol.
+5. Für direktes Einfügen die Freigabe **Bedienungshilfen** erteilen (siehe Abschnitt „Schnellfenster mit ⌥⌘V“ unten).
+
+**Ohne Terminal geht es auch:** TenClip doppelklicken, in der Meldung **Fertig** wählen (**nicht** „In den Papierkorb legen“), dann  → **Systemeinstellungen** → **Datenschutz & Sicherheit**, ganz nach unten zum Abschnitt **Sicherheit**, beim Satz zu „TenClip“ auf den Knopf klicken, **Dennoch öffnen** wählen und mit Passwort oder Touch ID bestätigen. Der Knopf erscheint nur, **nachdem** du die App einmal zu öffnen versucht hast, und laut Apple nur für etwa eine Stunde. Quelle: [Apple Mac-Benutzerhandbuch, „Open a Mac app from an unknown developer“](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unidentified-developer-mh40616/mac).
+
+## Weg B: Neuesten Entwicklungsstand testen (für Tests vor dem nächsten Release)
+
+GitHub baut die App bei jeder Änderung automatisch auf einem Mac in der Cloud und prüft sie mit Tests. Dieser Stand kann neuer sein als das letzte Release.
 
 1. Öffne im Browser die Seite **Actions** des Repos: <https://github.com/smannewitz-sys/mac-zwischenablage/actions> (du musst bei GitHub angemeldet sein).
 2. Klicke oben in der Liste auf den neuesten Lauf mit grünem Haken ✅ „Build und Tests“.
 3. Scrolle auf der Seite nach unten zu **Artifacts** und klicke auf **TenClip-Installer**. Eine ZIP-Datei wird geladen.
 4. Öffne den Ordner **Downloads** im Finder. Doppelklicke die ZIP-Datei, dann die darin liegende **TenClip.dmg**. Es öffnet sich ein Fenster mit **TenClip** und **Applications** (= Programme).
-5. Ziehe **TenClip** auf **Applications**. Wenn macOS fragt, ob die vorhandene TenClip ersetzt werden soll: **Ersetzen**. Danach das Fenster schließen und in der Finder-Seitenleiste „TenClip“ auswerfen (⏏).
+5. Ziehe **TenClip** auf **Applications** (**Ersetzen**, falls gefragt). Danach das Fenster schließen und in der Finder-Seitenleiste „TenClip“ auswerfen (⏏).
    (Alternativ gibt es weiterhin das Artefakt **TenClip** mit der App als ZIP.)
-6. Doppelklicke TenClip. macOS meldet jetzt, dass die App nicht geöffnet werden kann (sinngemäß: aus dem Internet geladen, Apple konnte sie nicht prüfen). **Das ist erwartet**, weil TenClip noch nicht mit einem Apple-Entwicklerkonto signiert ist (kommt in M6). So erlaubst du sie einmalig:
-   1. Klicke in der Meldung auf **Fertig**. Wichtig: **nicht** „In den Papierkorb legen“.
-   2. Öffne  (Apfel oben links) → **Systemeinstellungen** → in der linken Spalte **Datenschutz & Sicherheit**.
-   3. Scrolle rechts **ganz nach unten** bis zum Abschnitt **Sicherheit**. Dort steht ein Satz zu „TenClip“ mit einem Knopf daneben. Klicke ihn.
-   4. In der folgenden Rückfrage wählst du **Dennoch öffnen** (englisch „Open Anyway“).
-   5. Gib dein Mac-Passwort ein (oder Touch ID) und bestätige mit **OK**.
-   - Siehst du den Knopf nicht: Der Knopf erscheint nur, **nachdem** du die App einmal zu öffnen versucht hast, und laut Apple nur für etwa eine Stunde. Also: TenClip noch einmal doppelklicken, „Fertig“, dann sofort Schritt 2 bis 5.
-   - Quelle: [Apple Mac-Benutzerhandbuch, „Open a Mac app from an unknown developer“](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unidentified-developer-mh40616/mac).
-   - Das musst du nur beim ersten Start machen. Danach startet TenClip normal.
-7. **Klappt es trotzdem nicht?** Nimm Weg B. Eine App, die du selbst im Terminal baust, ist nicht als „aus dem Internet geladen“ markiert, und die Sperre kommt gar nicht erst. Gatekeeper prüft nämlich die Markierung, die Browser an heruntergeladene Dateien hängen ([Eclectic Light, 11.08.2026](https://eclecticlight.co/2026/08/11/how-can-you-run-code-that-hasnt-been-notarised/); [Apple Community](https://discussions-cn-prz.apple.com/thread/256200611)).
-   - Bitte **nicht** den Schutz von macOS ganz ausschalten (z. B. „Apps erlauben von: Überall“). Der Autor der eben genannten Quelle rät ebenfalls davon ab, diese Markierung pauschal zu entfernen.
+6. Einmalig freigeben wie in Weg A, Schritt 3.
 
-## Weg B: Selbst bauen im Terminal (optional)
+## Weg C: Selbst bauen im Terminal (optional)
 
-Nur nötig, wenn Weg A nicht klappt.
+Nur nötig, wenn Weg A und B nicht klappen. Eine App, die du selbst baust, ist nicht als „aus dem Internet geladen“ markiert, die Freigabe aus Weg A, Schritt 3 entfällt.
 
 1. Öffne das Programm **Terminal** (Spotlight: ⌘Leertaste, „Terminal“ tippen, ↩).
 2. Falls noch nie geschehen, installiere Apples Entwicklerwerkzeuge (kostenlos, einmalig): `xcode-select --install` eingeben, ↩ drücken und dem Fenster folgen.
-3. Quellcode laden: Öffne <https://github.com/smannewitz-sys/mac-zwischenablage> im Browser (angemeldet), klicke den grünen Knopf **Code** → **Download ZIP**. Im Ordner **Downloads** per Doppelklick entpacken. Es entsteht der Ordner `mac-zwischenablage-main`.
+3. Quellcode laden: Öffne <https://github.com/smannewitz-sys/mac-zwischenablage> im Browser, klicke den grünen Knopf **Code** → **Download ZIP**. Im Ordner **Downloads** per Doppelklick entpacken. Es entsteht der Ordner `mac-zwischenablage-main`.
 4. Bauen (im Terminal Zeile für Zeile einfügen, jeweils ↩):
    ```
    cd ~/Downloads/mac-zwischenablage-main
@@ -38,11 +44,11 @@ Nur nötig, wenn Weg A nicht klappt.
    open build
    ```
    Der Bau dauert beim ersten Mal ein bis zwei Minuten. Am Ende steht `Fertig: build/TenClip.app`.
-5. Im geöffneten Ordner liegt **TenClip**. In **Programme** ziehen und starten. Weil die App auf deinem Mac entstanden ist und nicht heruntergeladen wurde, kommt die Sperre aus Weg A hier nicht.
+5. Im geöffneten Ordner liegt **TenClip**. In **Programme** ziehen und starten.
 
 ## Was du ausprobieren solltest (Checkliste)
 
-Nach dem Start erscheint oben rechts in der Menüleiste ein kleines Klemmbrett-Symbol. Es gibt kein Dock-Symbol, das ist Absicht.
+Nach dem Start erscheint oben rechts in der Menüleiste das TenClip-Symbol. Es gibt kein Dock-Symbol, das ist Absicht.
 
 | # | Test | Erwartung |
 |---|---|---|
