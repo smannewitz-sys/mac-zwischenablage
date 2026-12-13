@@ -20,3 +20,6 @@ App/       Xcode-Projekt (ab Meilenstein M2)
 Tests/     Tests der Verlaufslogik (ab M2)
 .github/   Vorlagen für Issues, später CI
 ```
+
+## Lizenz
+[MIT](LICENSE)

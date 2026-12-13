@@ -149,7 +149,7 @@ Arbeitsweise: `main` ist immer lauffähig; jede Änderung kommt über einen Pull
 
 Folgen daraus:
 - Für eine Weitergabe ohne Warnmeldungen braucht es Signatur und Notarisierung über ein Apple-Entwicklerkonto (Kosten: `[nicht in den Daten]`, vor M6 bei Apple prüfen). Ohne Konto geht es auch, dann müssen Nutzer die App beim ersten Start manuell freigeben.
-- Open Source braucht eine Lizenz; Vorschlag: MIT (einfach, freizügig). Entscheidung vor M6.
+- Lizenz: **MIT** (entschieden am 13.12.2026, Datei `LICENSE`).
 - README auf Englisch und Deutsch, damit die App international gefunden wird.
 
 ---
