@@ -1,5 +1,6 @@
 import AppKit
 import TenClipCore
+import UniformTypeIdentifiers
 
 /// Was aus der Zwischenablage gelesen wurde.
 enum CapturedContent {
@@ -63,11 +64,41 @@ final class ClipboardWatcher {
         lastChangeCount = pasteboard.changeCount
     }
 
-    /// Schreibt Dateiverweise in die Zwischenablage (wie ⌘C im Finder).
+    /// Schreibt Dateiverweise in die Zwischenablage, ähnlich wie ⌘C im Finder.
+    /// Damit möglichst viele Apps etwas damit anfangen können, kommen dazu:
+    /// - der Dateiname als Text,
+    /// - die ältere Dateiliste (`NSFilenamesPboardType`), die manche Apps noch lesen,
+    /// - bei genau einer Bilddatei zusätzlich die Bilddaten (PNG/TIFF), z. B. für Chat- und Browser-Eingabefelder.
     func writeFiles(_ paths: [String]) {
+        let urls = paths.map { URL(fileURLWithPath: $0) }
+        let items: [NSPasteboardItem] = urls.map { url in
+            let item = NSPasteboardItem()
+            item.setString(url.absoluteString, forType: .fileURL)
+            item.setString(url.lastPathComponent, forType: .string)
+            return item
+        }
+        if let first = items.first {
+            first.setPropertyList(paths, forType: NSPasteboard.PasteboardType("NSFilenamesPboardType"))
+            if urls.count == 1, let imageData = Self.imageData(forFileAt: urls[0]) {
+                first.setData(imageData.png, forType: .png)
+                first.setData(imageData.tiff, forType: .tiff)
+            }
+        }
         pasteboard.clearContents()
-        pasteboard.writeObjects(paths.map { URL(fileURLWithPath: $0) as NSURL })
+        pasteboard.writeObjects(items)
         lastChangeCount = pasteboard.changeCount
+    }
+
+    /// Bilddaten einer Bilddatei (z. B. JPEG, PNG, HEIC), sonst `nil`.
+    private static func imageData(forFileAt url: URL) -> (png: Data, tiff: Data)? {
+        guard let type = UTType(filenameExtension: url.pathExtension), type.conforms(to: .image),
+              let data = try? Data(contentsOf: url),
+              let rep = NSBitmapImageRep(data: data),
+              let png = rep.representation(using: .png, properties: [:]),
+              let tiff = rep.tiffRepresentation else {
+            return nil
+        }
+        return (png, tiff)
     }
 
     /// Leert die Zwischenablage, ohne dass das als neuer Inhalt zählt.
@@ -97,7 +128,10 @@ final class ClipboardWatcher {
         // 1. Dateien aus dem Finder
         if let urls = pasteboard.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL],
            !urls.isEmpty {
-            onCapture(.files(urls.map(\.path)))
+            // Der Finder legt teils Datei-Referenzen ab (file:///.file/id=…). Für die Anzeige und das
+            // spätere Einfügen brauchen wir den echten Pfad.
+            let paths = urls.map { (($0 as NSURL).filePathURL ?? $0).path }
+            onCapture(.files(paths))
             return
         }
         // 2. Text. Hat ein Inhalt Text und Bild (z. B. Tabellen aus Excel), zählt der Text.

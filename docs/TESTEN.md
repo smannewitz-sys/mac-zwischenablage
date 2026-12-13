@@ -8,9 +8,10 @@ GitHub baut die App bei jeder Änderung automatisch auf einem Mac in der Cloud u
 
 1. Öffne im Browser die Seite **Actions** des Repos: <https://github.com/smannewitz-sys/mac-zwischenablage/actions> (du musst bei GitHub angemeldet sein).
 2. Klicke oben in der Liste auf den neuesten Lauf mit grünem Haken ✅ „Build und Tests“.
-3. Scrolle auf der Seite nach unten zu **Artifacts** und klicke auf **TenClip**. Eine ZIP-Datei wird geladen.
-4. Öffne den Ordner **Downloads** im Finder. Doppelklicke die ZIP-Datei(en), bis ein Symbol **TenClip** (die App) erscheint. Es kann sein, dass du zweimal entpacken musst (ZIP in ZIP).
-5. Ziehe **TenClip** in den Ordner **Programme**.
+3. Scrolle auf der Seite nach unten zu **Artifacts** und klicke auf **TenClip-Installer**. Eine ZIP-Datei wird geladen.
+4. Öffne den Ordner **Downloads** im Finder. Doppelklicke die ZIP-Datei, dann die darin liegende **TenClip.dmg**. Es öffnet sich ein Fenster mit **TenClip** und **Applications** (= Programme).
+5. Ziehe **TenClip** auf **Applications**. Wenn macOS fragt, ob die vorhandene TenClip ersetzt werden soll: **Ersetzen**. Danach das Fenster schließen und in der Finder-Seitenleiste „TenClip“ auswerfen (⏏).
+   (Alternativ gibt es weiterhin das Artefakt **TenClip** mit der App als ZIP.)
 6. Doppelklicke TenClip. macOS meldet jetzt, dass die App nicht geöffnet werden kann (sinngemäß: aus dem Internet geladen, Apple konnte sie nicht prüfen). **Das ist erwartet**, weil TenClip noch nicht mit einem Apple-Entwicklerkonto signiert ist (kommt in M6). So erlaubst du sie einmalig:
    1. Klicke in der Meldung auf **Fertig**. Wichtig: **nicht** „In den Papierkorb legen“.
    2. Öffne  (Apfel oben links) → **Systemeinstellungen** → in der linken Spalte **Datenschutz & Sicherheit**.

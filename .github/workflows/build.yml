@@ -56,8 +56,16 @@ jobs:
       - name: App bauen
         run: ./scripts/build-app.sh
 
-      - name: App einpacken
+      - name: Installations-Image (DMG) bauen
+        run: ./scripts/build-dmg.sh
+
+      - name: App zusätzlich als ZIP einpacken
         run: ditto -c -k --keepParent build/TenClip.app build/TenClip.zip
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: TenClip-Installer
+          path: build/TenClip.dmg
 
       - uses: actions/upload-artifact@v6
         with:
