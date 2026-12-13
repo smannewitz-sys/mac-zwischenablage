@@ -45,7 +45,7 @@ Sync zwischen Geräten (iCloud), Suche, Kategorien, Snippets/Textbausteine, mehr
 ## 2. Bedienkonzept
 
 ### 2.1 Der Hauptweg (90 % der Nutzung)
-1. **Tastenkombination drücken** (festgelegt: ⌥⌘V, in den Einstellungen änderbar). Ein kleines Fenster erscheint direkt an der Mausposition bzw. am Textcursor.
+1. **Tastenkombination drücken** (festgelegt: ⌥⌘V, vorerst fest eingestellt, siehe ENTSCHEIDUNGEN.md). Ein kleines Fenster erscheint direkt an der Mausposition bzw. am Textcursor.
 2. Die Einträge sind nummeriert **1 bis 0**. Zahl drücken = sofort einfügen. Alternativ mit ↑/↓ wählen und **↩** drücken.
 3. Das Fenster schließt sich, der Inhalt wird in die App eingefügt, in der du gerade arbeitest.
 4. **Esc** schließt ohne Aktion.
