@@ -7,5 +7,5 @@
 | 13.12.2026 | Verbreitung | öffentlich über GitHub (kein Mac App Store geplant) |
 | 13.12.2026 | Testgerät | Mac mit Apple-Chip, aktuelles macOS |
 | 13.12.2026 | App-Name | **TenClip** (Clipdeck verworfen wegen bestehender gleichnamiger Apps, siehe KONZEPT.md Abschnitt 10) |
-| offen | Mindestversion | Empfehlung macOS 26 |
+| 13.12.2026 | Mindestversion | macOS 26 Tahoe |
 | offen | Lizenz | Vorschlag MIT |
