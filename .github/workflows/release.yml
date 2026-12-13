@@ -1,12 +1,19 @@
 name: Release
 
-# Wird ausgelöst, wenn ein Versions-Tag wie v1.0.0 gepusht wird.
+# Wird ausgelöst, wenn ein Versions-Tag wie v1.0.0 gepusht wird,
+# oder von Hand unter Actions → Release → „Run workflow“ mit der Version (z. B. v1.0.0).
+# Im zweiten Fall legt das Release den Tag auf dem aktuellen main selbst an.
 # Baut und signiert TenClip, packt es als ZIP und veröffentlicht ein GitHub-Release
 # mit den Release-Notes aus docs/release-notes/<tag>.md.
 on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Version, z. B. v1.0.0"
+        required: true
 
 permissions:
   contents: write
@@ -55,10 +62,11 @@ jobs:
       - name: Release veröffentlichen
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           NOTES="docs/release-notes/$TAG.md"
           [ -f "$NOTES" ] || { echo "Release-Notes $NOTES fehlen"; exit 1; }
           gh release create "$TAG" build/TenClip.zip \
+            --target "$GITHUB_SHA" \
             --title "TenClip ${TAG#v}" \
             --notes-file "$NOTES"
