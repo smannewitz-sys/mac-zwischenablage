@@ -20,6 +20,32 @@ jobs:
       - name: Tests
         run: swift test
 
+      # Gleichbleibendes Zertifikat aus den Repository-Secrets laden (falls vorhanden).
+      # Ohne Secrets wird ad hoc signiert.
+      - name: Signatur-Zertifikat laden
+        env:
+          CERT_P12: ${{ secrets.TENCLIP_CERT_P12 }}
+          CERT_PASSWORD: ${{ secrets.TENCLIP_CERT_PASSWORD }}
+        run: |
+          if [ -z "$CERT_P12" ]; then
+            echo "Kein Zertifikat hinterlegt, Ad-hoc-Signatur."
+            exit 0
+          fi
+          KEYCHAIN="$RUNNER_TEMP/tenclip.keychain-db"
+          KEYCHAIN_PASSWORD="$(openssl rand -hex 16)"
+          echo "$CERT_P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security set-keychain-settings -lut 3600 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security import "$RUNNER_TEMP/cert.p12" -k "$KEYCHAIN" -P "$CERT_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN" > /dev/null
+          rm "$RUNNER_TEMP/cert.p12"
+          # SHA-1 der Identität (funktioniert auch bei nicht vertrauenswürdigem, selbst erstelltem Zertifikat)
+          IDENTITY="$(security find-identity -p codesigning "$KEYCHAIN" | awk '/\)/ {print $2; exit}')"
+          echo "Signatur-Identität: $IDENTITY"
+          echo "SIGN_IDENTITY=$IDENTITY" >> "$GITHUB_ENV"
+          echo "SIGN_KEYCHAIN=$KEYCHAIN" >> "$GITHUB_ENV"
+
       - name: App bauen
         run: ./scripts/build-app.sh
 
