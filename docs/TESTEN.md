@@ -1,4 +1,4 @@
-# TenClip auf dem eigenen Mac testen (Stand M2, nur Text)
+# TenClip auf dem eigenen Mac testen (Stand M3: Texte, Schnellfenster ⌥⌘V)
 
 Du brauchst **kein Xcode** und musst nichts programmieren. Es gibt zwei Wege. Weg A ist der einfachste.
 
@@ -49,12 +49,33 @@ Nach dem Start erscheint oben rechts in der Menüleiste ein kleines Klemmbrett-S
 | 2 | Erscheint dabei eine Systemabfrage von macOS zur Zwischenablage? | **Bitte notieren:** ja/nein, genauer Wortlaut (am besten Bildschirmfoto mit ⇧⌘4). Dann „Erlauben“ wählen. Das ist der wichtigste Punkt aus dem Technik-Check. |
 | 3 | Kopiere 11 verschiedene Texte. | Es stehen nur 10 in der Liste, der älteste ist weg. |
 | 4 | Kopiere einen Text, der schon in der Liste steht. | Er wandert nach oben, kein doppelter Eintrag. |
-| 5 | Klicke auf eine Zeile (oder drücke bei offener Liste die Zahl 1–0). Wechsle in ein Textfeld und drücke ⌘V. | Der gewählte Text wird eingefügt. |
+| 5 | Klicke im TenClip-Menü auf eine Zeile. | Mit „Direkt einfügen“ (siehe unten) wird sie in die vorher aktive App eingefügt, sonst liegt sie in der Zwischenablage und du drückst ⌘V. Tipp: Nimm nicht die oberste Zeile, die ist ohnehin das zuletzt Kopierte. |
 | 6 | Klicke bei einem Eintrag auf die Stecknadel. | Er steht oben und bleibt, auch wenn du viele neue Texte kopierst. |
 | 7 | Versuche, 6 Einträge anzupinnen. | Beim 6. erscheint der Hinweis „Höchstens 5 Pins“. |
 | 8 | Kopiere ein Passwort aus der App „Passwörter“ oder deinem Passwortmanager. Öffne TenClip. | Es steht als `••••••••` mit Schlüssel-Symbol oben, ohne Stecknadel. Nach 60 Sekunden ist es aus TenClip verschwunden, und ⌘V fügt nichts mehr ein (sofern du nichts anderes kopiert hast). Nach Beenden und Neustart ist es nicht da. |
 | 9 | Beende TenClip („Beenden“ unten rechts) und starte es neu. | Pins und Verlauf sind noch da. |
-| 10 | Drücke ⌥⌘V in einer App. | In M2 passiert noch nichts (kommt in M3). **Bitte notieren**, ob ⌥⌘V in deinen Apps schon etwas anderes tut. |
+| 10 | Drücke ⌥⌘V in einer App. | Das Schnellfenster erscheint an der Maus (siehe unten). Steht im TenClip-Menü „⌥⌘V ist schon belegt“, bitte melden. |
 | 11 | Öffne Spotlight (⌘Leertaste) und schaue, ob es dort einen Zwischenablage-Verlauf gibt. | **Bitte notieren**, was du siehst. Hilft uns, nichts doppelt zu bauen. |
+
+## Schnellfenster mit ⌥⌘V (ab M3)
+
+**Einmalig: „Direkt einfügen“ erlauben.** Damit TenClip den Text selbst an der Cursorstelle einfügen kann, braucht es die Freigabe „Bedienungshilfen“. Ohne sie funktioniert alles auch, nur musst du nach der Auswahl selbst ⌘V drücken.
+
+1. Beim ersten Einfügen (oder im TenClip-Menü über **Einschalten**) zeigt macOS eine Abfrage. Klicke dort auf **Systemeinstellungen öffnen**.
+2. Es öffnet sich **Datenschutz & Sicherheit → Bedienungshilfen**. Schalte den Schalter neben **TenClip** ein und bestätige mit Passwort oder Touch ID.
+3. Fertig. Im TenClip-Menü verschwindet der Hinweis „Direkt einfügen ist aus“ (Menü einmal schließen und neu öffnen).
+
+Falls direktes Einfügen nach einer neuen TenClip-Version nicht mehr klappt: In derselben Liste TenClip auswählen, mit **–** entfernen, dann TenClip neu starten und Schritt 1 bis 2 wiederholen. Grund: Die Testversionen sind noch nicht mit einem Apple-Entwicklerkonto signiert.
+
+| # | Test | Erwartung |
+|---|---|---|
+| 12 | Klicke in Notizen in ein Textfeld. Drücke ⌥⌘V. | Ein kleines Fenster mit deiner Liste erscheint an der Maus. |
+| 13 | Drücke im Fenster die Taste **3**. | Das Fenster schließt sich, und Eintrag 3 steht an der Cursorstelle. |
+| 14 | ⌥⌘V, dann mit ↓ einen Eintrag wählen und ↩ drücken. | Der gewählte Eintrag wird eingefügt. |
+| 15 | ⌥⌘V, dann **Esc**. | Das Fenster schließt sich, nichts wird eingefügt. |
+| 16 | ⌥⌘V, Eintrag mit ↓ wählen, **⌘P**. | Er wird angepinnt (Stecknadel), das Fenster bleibt offen. |
+| 17 | ⌥⌘V, Eintrag mit ↓ wählen, **⌫**. | Er wird gelöscht. |
+| 18 | ⌥⌘V, dann irgendwo daneben klicken. | Das Fenster schließt sich. |
+| 19 | Probiere 12–13 auch in Safari (Adresszeile), Mail und einer App, die du oft nutzt. | **Bitte notieren**, falls es irgendwo nicht klappt. |
 
 TenClip wieder entfernen: App beenden, aus **Programme** in den Papierkorb ziehen, und den Ordner `~/Library/Application Support/TenClip` löschen (Finder → Gehe zu → Gehe zum Ordner …).
