@@ -220,6 +220,18 @@ code { font-family: var(--mono); font-size: .88em; background: rgba(255,255,255,
 .req h3 { font-size: 17px; font-weight: 600; }
 .req ul { margin: var(--space-2) 0 0; padding-left: 18px; color: var(--ink-muted); }
 
+
+/* Geschichte: Zitat in Ich-Form */
+.story { display: grid; gap: var(--space-5); grid-template-columns: 1fr; }
+@media (min-width: 900px) { .story { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: var(--space-6); } }
+.story .keys { display: flex; gap: 8px; align-items: center; margin-top: var(--space-4); color: var(--ink-muted); font-size: 15px; flex-wrap: wrap; }
+.story .text p { font-size: 19px; line-height: 30px; color: var(--ink-muted); }
+.story .text p + p { margin-top: var(--space-3); }
+.story .text p:first-child { color: var(--ink); font-size: 22px; line-height: 33px; }
+.story .sig { margin-top: var(--space-4); display: flex; align-items: center; gap: 12px; font-size: 15px; color: var(--ink-muted); }
+.story .sig b { color: var(--ink); font-weight: 600; }
+.story .sig a:hover b { color: var(--accent); }
+
 /* Abschluss */
 .closing { margin-top: var(--space-7); text-align: center; padding: var(--space-6) var(--space-4); border-radius: var(--radius-xl); border: 1px solid rgba(255,255,255,.09);
   background: radial-gradient(60% 120% at 50% 0%, rgba(10,132,255,.25), rgba(10,132,255,0) 70%), var(--surface-muted); }
@@ -445,6 +457,23 @@ footer a:hover { color: var(--ink); }
               <li>Kein Konto, keine Anmeldung</li>
             </ul>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block reveal" id="geschichte" aria-labelledby="geschichte-h">
+      <div class="story">
+        <div class="sec-head" style="margin-bottom:0">
+          <span class="label">Warum TenClip?</span>
+          <h2 id="geschichte-h">Windows kann das.<br><em>Mein Mac jetzt auch.</em></h2>
+          <div class="keys" aria-hidden="true"><kbd>⊞</kbd><kbd>V</kbd><span>→</span><kbd>⌥</kbd><kbd>⌘</kbd><kbd>V</kbd></div>
+        </div>
+        <div class="text">
+          <p>Auf der Arbeit nutze ich Windows. Dort öffnet Windows-Taste + V den Zwischenablage-Verlauf, und genau das habe ich auf meinem Mac immer vermisst.</p>
+          <p>Über die Jahre habe ich immer wieder nach einer guten App gesucht. Die meisten waren mir zu groß, gab es nicht im App Store oder kosteten Geld für eine Funktion, die eigentlich einfach ist.</p>
+          <p>Ich bin kein Programmierer, aber schon immer technikbegeistert und habe KI früh ausprobiert. Also habe ich TenClip selbst gebaut, zusammen mit Claude Code. Die Idee kam mir an einem Sonntagmorgen im Bett, noch am selben Tag lief die erste Version auf meinem Mac.</p>
+          <p>TenClip ist mein erstes größeres Projekt auf GitHub und ein kleines Hobby, das ich weiterführen werde. Ideen gibt es noch viele.</p>
+          <div class="sig"><a href="https://smannewitz-sys.github.io/">– <b>Stephan Mannewitz</b></a></div>
         </div>
       </div>
     </section>
