@@ -36,3 +36,33 @@
 /* Quick window */
 "Noch nichts kopiert." = "Nothing copied yet.";
 "1–0 einfügen · ↑↓ ↩ · ⌘P anpinnen · ⌫ löschen · esc" = "1–0 paste · ↑↓ ↩ · ⌘P pin · ⌫ delete · esc";
+
+/* Version und Über-Fenster */
+"TenClip Version %@" = "TenClip version %@";
+"Über TenClip" = "About TenClip";
+
+/* Fenster Tastenkürzel */
+"Tastenkürzel" = "Keyboard Shortcuts";
+"Tastenkürzel …" = "Keyboard Shortcuts …";
+"TenClip" = "TenClip";
+"Schnellfenster öffnen" = "Open quick window";
+"Eintrag 1 bis 10 einfügen" = "Paste item 1 to 10";
+"Eintrag auswählen und einfügen" = "Select and paste an item";
+"Eintrag anpinnen oder lösen" = "Pin or unpin an item";
+"Eintrag löschen" = "Delete an item";
+"Schnellfenster schließen" = "Close quick window";
+"Kopieren und Einfügen (macOS)" = "Copy and Paste (macOS)";
+"Kopieren (auch Dateien im Finder)" = "Copy (also files in the Finder)";
+"Ausschneiden" = "Cut";
+"Einfügen (auch Dateien im Finder)" = "Paste (also files in the Finder)";
+"Einfügen und Stil anpassen" = "Paste and Match Style";
+"Widerrufen" = "Undo";
+"Alles auswählen" = "Select All";
+"Bildschirmfotos (macOS)" = "Screenshots (macOS)";
+"Ganzer Bildschirm als Datei" = "Entire screen as a file";
+"Ausgewählter Bereich als Datei" = "Selected area as a file";
+"Fenster oder Menü als Datei" = "Window or menu as a file";
+"Ganzer Bildschirm in die Zwischenablage" = "Entire screen to the clipboard";
+"Bereich in die Zwischenablage" = "Area to the clipboard";
+"App „Bildschirmfoto“ (auch Bildschirmaufnahme)" = "Screenshot app (also screen recording)";
+"Tipp: Mit ⌃ (Control) landet ein Bildschirmfoto direkt in der Zwischenablage und damit auch in TenClip." = "Tip: Add ⌃ (Control) and the screenshot goes straight to the clipboard, and so into TenClip.";

@@ -132,3 +132,13 @@ So testest du Englisch, ohne den ganzen Mac umzustellen:
 6. Zurück auf Deutsch: Den Eintrag für TenClip dort wieder entfernen (oder „Deutsch“ wählen) und TenClip neu starten.
 
 Fällt dir ein deutsches Wort in der englischen Ansicht auf (oder umgekehrt), schick mir einfach einen Screenshot.
+
+## Versionsnummer und Tastenkürzel
+
+| # | Was du tust | Was passieren soll |
+|---|---|---|
+| 27 | Menüleisten-Symbol anklicken und ganz nach unten schauen. | Rechts unten steht klein „TenClip Version …“. Bei Testversionen steht die Build-Nummer in Klammern dahinter, z. B. „1.0.0 (57)“. |
+| 28 | Auf die Versionszeile klicken. | Das Fenster „Über TenClip“ öffnet sich mit App-Symbol und Version. |
+| 29 | Links unten auf „Tastenkürzel …“ klicken. | Ein Fenster mit den Kürzeln für TenClip, Kopieren/Einfügen und Bildschirmfotos öffnet sich. |
+| 30 | ⌃⇧⌘4 drücken und einen Bereich aufziehen. | Das Bildschirmfoto erscheint direkt als Eintrag in TenClip. |
+| 31 | Dasselbe mit App-Sprache Englisch (siehe oben). | Alles erscheint auf Englisch („Keyboard Shortcuts“, „About TenClip“). |

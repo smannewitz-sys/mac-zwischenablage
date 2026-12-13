@@ -40,6 +40,13 @@ struct MenuView: View {
             }
             Divider()
             footer
+            HStack {
+                Button(String(localized: "Tastenkürzel …")) { ShortcutsWindow.show() }
+                    .buttonStyle(.link)
+                    .font(.caption)
+                Spacer()
+                versionRow
+            }
         }
         .padding(12)
         .frame(width: 360)
@@ -85,6 +92,30 @@ struct MenuView: View {
                 .keyboardShortcut("q")
         }
         .controlSize(.small)
+    }
+
+    /// Kleine Versionszeile ganz unten. Ein Klick öffnet das Fenster „Über TenClip“.
+    private var versionRow: some View {
+        Button {
+            NSApp.activate()
+            NSApp.orderFrontStandardAboutPanel(nil)
+        } label: {
+            Text(String(localized: "TenClip Version \(AppVersion.text)"))
+                .font(.caption2)
+                .foregroundStyle(.tertiary)
+        }
+        .buttonStyle(.plain)
+        .help(String(localized: "Über TenClip"))
+    }
+}
+
+/// Versionsnummer aus Info.plist, z. B. „1.1.0 (42)“.
+enum AppVersion {
+    static var text: String {
+        let info = Bundle.main.infoDictionary
+        let version = info?["CFBundleShortVersionString"] as? String ?? "?"
+        guard let build = info?["CFBundleVersion"] as? String, build != "1" else { return version }
+        return "\(version) (\(build))"
     }
 }
 
