@@ -7,10 +7,14 @@ import TenClipCore
 final class AppModel: ObservableObject {
     @Published private(set) var history: ClipHistory
     @Published var hint: String?
+    @Published private(set) var hotkeyAvailable = true
 
     private let storage: HistoryStorage
     private var watcher: ClipboardWatcher?
     private var expiryTimer: Timer?
+    private var hotkey: GlobalHotkey?
+    private var quickPanel: QuickPanelController?
+    private var askedForPastePermission = false
     /// Für jedes Passwort: Stand der Zwischenablage, als es dort hineinkam.
     /// Nur wenn sich seitdem nichts geändert hat, wird die Zwischenablage nach 60 Sekunden geleert.
     private var sensitiveChangeCounts: [UUID: Int] = [:]
@@ -29,6 +33,13 @@ final class AppModel: ObservableObject {
         }
         RunLoop.main.add(timer, forMode: .common)
         expiryTimer = timer
+
+        let quickPanel = QuickPanelController(model: self)
+        self.quickPanel = quickPanel
+        hotkey = GlobalHotkey {
+            MainActor.assumeIsolated { quickPanel.toggle() }
+        }
+        hotkeyAvailable = hotkey != nil
     }
 
     var items: [ClipItem] { history.all }
@@ -54,6 +65,21 @@ final class AppModel: ObservableObject {
             sensitiveChangeCounts[item.id] = count
         }
         persist()
+    }
+
+    /// Legt den Eintrag in die Zwischenablage und fügt ihn direkt in die aktive App ein,
+    /// sofern TenClip die Bedienungshilfen-Freigabe hat. Sonst bleibt er in der Zwischenablage (⌘V selbst drücken).
+    func paste(_ item: ClipItem) {
+        copyToPasteboard(item)
+        if Paster.canPasteDirectly {
+            // Kurz warten, bis das Fenster zu ist und die andere App wieder Tastatureingaben bekommt.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
+                Paster.sendCommandV()
+            }
+        } else if !askedForPastePermission {
+            askedForPastePermission = true
+            Paster.requestPermission()
+        }
     }
 
     /// Entfernt Passwörter nach 60 Sekunden aus TenClip und, falls noch unverändert, aus der Zwischenablage.

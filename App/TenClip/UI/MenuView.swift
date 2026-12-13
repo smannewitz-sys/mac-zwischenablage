@@ -12,6 +12,15 @@ struct MenuView: View {
             if model.pasteboardAccess == .alwaysDeny {
                 accessWarning
             }
+            if !model.hotkeyAvailable {
+                Text("⌥⌘V ist schon von einer anderen App belegt. Das Schnellfenster lässt sich gerade nicht öffnen.")
+                    .font(.callout)
+                    .foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if !Paster.canPasteDirectly {
+                pastePermissionRow
+            }
             if model.items.isEmpty {
                 Text("Noch nichts kopiert. Kopiere einen Text mit ⌘C, dann erscheint er hier.")
                     .foregroundStyle(.secondary)
@@ -40,7 +49,7 @@ struct MenuView: View {
         HStack {
             Text("TenClip").font(.headline)
             Spacer()
-            Text("Klick oder Zahl = kopieren, dann ⌘V")
+            Text("Schnellfenster: ⌥⌘V")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -51,6 +60,18 @@ struct MenuView: View {
             .font(.callout)
             .foregroundStyle(.red)
             .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var pastePermissionRow: some View {
+        HStack(alignment: .top) {
+            Text("Direkt einfügen ist aus. Gerade legt TenClip den Eintrag nur in die Zwischenablage.")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer()
+            Button("Einschalten") { Paster.requestPermission() }
+                .controlSize(.small)
+        }
     }
 
     private var footer: some View {
@@ -80,8 +101,8 @@ private struct ClipRow: View {
     var body: some View {
         HStack(spacing: 8) {
             Button {
-                model.copyToPasteboard(item)
                 NSApp.keyWindow?.close()
+                model.paste(item)
             } label: {
                 HStack(spacing: 8) {
                     Text(key)
@@ -133,11 +154,6 @@ private struct ClipRow: View {
     }
 
     private var preview: String {
-        if item.isSensitive {
-            return "•••••••• (Passwort, verschwindet nach \(Int(ClipHistory.sensitiveLifetime)) s)"
-        }
-        return item.text
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-            .replacingOccurrences(of: "\n", with: " ⏎ ")
+        ClipPreview.text(for: item)
     }
 }
