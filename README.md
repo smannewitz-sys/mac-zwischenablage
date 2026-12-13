@@ -5,7 +5,9 @@ Eine kleine Menüleisten-App für macOS: Sie merkt sich die letzten **10** Dinge
 - Alles bleibt lokal auf deinem Mac, keine Cloud, kein Tracking.
 - Als Passwort markierte Inhalte werden nicht aufgenommen.
 
-**Status:** Meilenstein M4: Texte, Bilder (z. B. Screenshots) und Dateien. ⌥⌘V öffnet das Schnellfenster, eine Zahl fügt direkt ein. 10 Plätze, Pins (max. 5), Passwortschutz, Speicherung. Als Nächstes: Feinschliff (M5).
+**Status:** Version 1.0 ist veröffentlicht ([Release v1.0.0](https://github.com/smannewitz-sys/mac-zwischenablage/releases/tag/v1.0.0)): Texte, Bilder (z. B. Screenshots) und Dateien, ⌥⌘V öffnet das Schnellfenster, eine Zahl fügt direkt ein. 10 Plätze, Pins (max. 5), Passwortschutz, Speicherung. Als Nächstes: Feinschliff (M5).
+
+**Website:** [Deutsch](https://smannewitz-sys.github.io/mac-zwischenablage/) · [English](https://smannewitz-sys.github.io/mac-zwischenablage/en/)
 
 **Ausprobieren:** [Anleitung zum Testen](docs/TESTEN.md)
 
