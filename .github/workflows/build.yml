@@ -1,0 +1,32 @@
+name: Build und Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Versionen anzeigen
+        run: |
+          sw_vers
+          xcodebuild -version
+          swift --version
+
+      - name: Tests
+        run: swift test
+
+      - name: App bauen
+        run: ./scripts/build-app.sh
+
+      - name: App einpacken
+        run: ditto -c -k --keepParent build/TenClip.app build/TenClip.zip
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: TenClip
+          path: build/TenClip.zip

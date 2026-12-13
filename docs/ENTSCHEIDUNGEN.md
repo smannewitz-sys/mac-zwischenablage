@@ -9,3 +9,4 @@
 | 13.12.2026 | App-Name | **TenClip** (Clipdeck verworfen wegen bestehender gleichnamiger Apps, siehe KONZEPT.md Abschnitt 10) |
 | 13.12.2026 | Mindestversion | macOS 26 Tahoe |
 | 13.12.2026 | Lizenz | MIT (Datei LICENSE) |
+| 13.12.2026 | Projektform | Swift Package plus Build-Skript statt Xcode-Projektdatei (siehe TECHNIK-CHECK.md, Abschnitt 1) |
