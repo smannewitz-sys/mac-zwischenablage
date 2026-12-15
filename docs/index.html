@@ -226,6 +226,7 @@ code { font-family: var(--mono); font-size: .88em; background: rgba(255,255,255,
 .req { margin-top: var(--space-3); border-radius: var(--radius-lg); padding: var(--space-4); background: var(--surface-muted); border: 1px solid rgba(255,255,255,.08); font-size: 15px; line-height: 23px; }
 .req h3 { font-size: 17px; font-weight: 600; }
 .req ul { margin: var(--space-2) 0 0; padding-left: 18px; color: var(--ink-muted); }
+.req p { margin: var(--space-2) 0 0; color: var(--ink-muted); }
 
 
 /* Geschichte: Zitat in Ich-Form */
@@ -472,6 +473,12 @@ footer a:hover { color: var(--ink); }
             <p><code style="display:block;padding:.6em .8em;border-radius:8px;background:rgba(127,127,127,.15);font-size:.9em;overflow-x:auto;white-space:nowrap">xattr -dr com.apple.quarantine /Applications/TenClip.app</code></p>
             <p>Der Befehl entfernt nur bei TenClip die Download-Markierung. Danach startet TenClip normal per Doppelklick.</p>
             <p>Bitte schalte den Schutz von macOS dafür nicht ganz aus. Ausführliche Anleitung: <a href="https://github.com/smannewitz-sys/mac-zwischenablage/blob/main/docs/TESTEN.md" style="color:var(--accent)">TESTEN.md</a></p>
+          </div>
+          <div class="req">
+            <h3>Mit Homebrew</h3>
+            <p>Wer <a href="https://brew.sh/" style="color:var(--accent)">Homebrew</a> nutzt, installiert TenClip mit einer Zeile im Terminal und bekommt Updates per <code>brew upgrade</code>:</p>
+            <p><code style="display:block;padding:.6em .8em;border-radius:8px;background:rgba(127,127,127,.15);font-size:.9em;overflow-x:auto;white-space:nowrap">brew install --cask smannewitz-sys/tap/tenclip</code></p>
+            <p>Danach einmal den Befehl aus „Hinweis zum ersten Start“ eingeben.</p>
           </div>
           <div class="req">
             <h3>Voraussetzungen</h3>

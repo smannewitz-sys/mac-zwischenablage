@@ -12,6 +12,16 @@ Eine kleine Menüleisten-App für macOS: Sie merkt sich die letzten **10** Dinge
 **Ausprobieren:** [Anleitung zum Testen](docs/TESTEN.md)
 
 ## Installation
+
+**Mit Homebrew** (am einfachsten, Updates per `brew upgrade`):
+```
+brew install --cask smannewitz-sys/tap/tenclip
+xattr -dr com.apple.quarantine /Applications/TenClip.app
+```
+Der zweite Befehl ist einmalig nötig, weil TenClip noch nicht von Apple notarisiert ist. Danach weiter bei Schritt 4.
+
+**Von Hand:**
+
 1. Neueste Version laden: [Releases](https://github.com/smannewitz-sys/mac-zwischenablage/releases/latest) → **TenClip.zip** anklicken. Safari legt die App **TenClip** direkt in **Downloads** (bei anderen Browsern die ZIP per Doppelklick entpacken).
 2. **TenClip** aus **Downloads** in den Ordner **Programme** ziehen.
 3. Einmalig im Terminal (TenClip ist noch nicht von Apple notarisiert):
