@@ -87,13 +87,25 @@ final class QuickPanelController: NSObject, NSWindowDelegate {
         panel.setContentSize(content.fittingSize)
     }
 
-    /// Erscheint an der Mausposition, aber immer ganz auf dem Bildschirm.
+    /// Erscheint direkt unter der Textstelle (Cursor im Textfeld), wenn die App sie verrät.
+    /// Sonst an der Mausposition. Immer ganz auf dem Bildschirm; passt es unten nicht, dann darüber.
     private func position(_ panel: NSPanel) {
-        let mouse = NSEvent.mouseLocation
-        let screen = NSScreen.screens.first { NSMouseInRect(mouse, $0.frame, false) } ?? NSScreen.main
-        let visible = screen?.visibleFrame ?? .zero
         let size = panel.frame.size
-        var origin = NSPoint(x: mouse.x, y: mouse.y - size.height)
+        let anchor: NSRect
+        if let caret = CaretLocator.caretRect() {
+            anchor = caret
+        } else {
+            let mouse = NSEvent.mouseLocation
+            anchor = NSRect(x: mouse.x, y: mouse.y, width: 0, height: 0)
+        }
+        let center = NSPoint(x: anchor.midX, y: anchor.midY)
+        let screen = NSScreen.screens.first { NSMouseInRect(center, $0.frame, false) } ?? NSScreen.main
+        let visible = screen?.visibleFrame ?? .zero
+        let gap: CGFloat = 4
+        var origin = NSPoint(x: anchor.minX, y: anchor.minY - gap - size.height)
+        if origin.y < visible.minY {
+            origin.y = anchor.maxY + gap
+        }
         origin.x = min(max(origin.x, visible.minX), visible.maxX - size.width)
         origin.y = min(max(origin.y, visible.minY), visible.maxY - size.height)
         panel.setFrameOrigin(origin)
@@ -161,7 +173,19 @@ struct QuickPanelView: View {
                     .foregroundStyle(.secondary)
                     .padding(.vertical, 8)
             } else {
-                ForEach(Array(model.items.enumerated()), id: \.element.id) { index, item in
+                let items = Array(model.items.enumerated())
+                let pinned = items.filter { $0.element.isPinned }
+                let recent = items.filter { !$0.element.isPinned }
+                if !pinned.isEmpty {
+                    SectionTitle(text: String(localized: "Angepinnt"))
+                    ForEach(pinned, id: \.element.id) { index, item in
+                        row(index: index, item: item)
+                    }
+                    if !recent.isEmpty {
+                        Divider()
+                    }
+                }
+                ForEach(recent, id: \.element.id) { index, item in
                     row(index: index, item: item)
                 }
             }
@@ -190,10 +214,12 @@ struct QuickPanelView: View {
                 .lineLimit(1)
                 .truncationMode(.tail)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            if item.isSensitive {
-                Image(systemName: "key.fill").foregroundStyle(.secondary)
-            } else if item.isPinned {
-                Image(systemName: "pin.fill").foregroundStyle(.secondary)
+            TimeLabel(date: item.copiedAt)
+                .fixedSize()
+            if item.isPinned {
+                Image(systemName: "pin.fill")
+                    .foregroundStyle(.secondary)
+                    .frame(width: 16)
             }
         }
         .padding(.vertical, 4)
@@ -202,6 +228,7 @@ struct QuickPanelView: View {
         .contentShape(Rectangle())
         .onHover { if $0 { state.selection = index } }
         .onTapGesture { onChoose(item) }
+        .help(ClipTooltip.text(for: item))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(String(localized: "Eintrag \(key): \(ClipPreview.text(for: item))"))
         .accessibilityAddTraits(.isButton)

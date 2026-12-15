@@ -66,3 +66,11 @@
 "Bereich in die Zwischenablage" = "Area to the clipboard";
 "App „Bildschirmfoto“ (auch Bildschirmaufnahme)" = "Screenshot app (also screen recording)";
 "Tipp: Mit ⌃ (Control) landet ein Bildschirmfoto direkt in der Zwischenablage und damit auch in TenClip." = "Tip: Add ⌃ (Control) and the screenshot goes straight to the clipboard, and so into TenClip.";
+
+/* 1.1: Bereiche, Zeit, Anmelden */
+"Angepinnt" = "Pinned";
+"gerade eben" = "just now";
+"vor %lld Min." = "%lld min ago";
+"Beim Anmelden starten" = "Open at Login";
+"Ging nicht. Bitte TenClip in den Ordner „Programme“ legen und es noch einmal versuchen." = "That didn't work. Please move TenClip to the Applications folder and try again.";
+"Bitte in den Systemeinstellungen unter „Allgemein → Anmeldeobjekte“ erlauben." = "Please allow it in System Settings under General → Login Items.";

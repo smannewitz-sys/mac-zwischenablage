@@ -1,4 +1,5 @@
 import AppKit
+import ServiceManagement
 import SwiftUI
 import TenClipCore
 
@@ -27,11 +28,7 @@ struct MenuView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.vertical, 12)
             } else {
-                VStack(spacing: 2) {
-                    ForEach(Array(model.items.enumerated()), id: \.element.id) { index, item in
-                        ClipRow(number: index, item: item, model: model)
-                    }
-                }
+                itemList
             }
             if let hint = model.hint {
                 Text(hint)
@@ -40,6 +37,7 @@ struct MenuView: View {
             }
             Divider()
             footer
+            LaunchAtLoginToggle()
             HStack {
                 Button(String(localized: "Tastenkürzel …")) { ShortcutsWindow.show() }
                     .buttonStyle(.link)
@@ -50,6 +48,31 @@ struct MenuView: View {
         }
         .padding(12)
         .frame(width: 360)
+    }
+
+    /// Erst die angepinnten Einträge unter der Überschrift „Angepinnt“, dann eine Linie, dann der Verlauf.
+    /// Die Nummern 1–0 laufen über beide Bereiche durch (wie im Schnellfenster).
+    private var itemList: some View {
+        let items = Array(model.items.enumerated())
+        let pinned = items.filter { $0.element.isPinned }
+        let recent = items.filter { !$0.element.isPinned }
+        return VStack(alignment: .leading, spacing: 2) {
+            if !pinned.isEmpty {
+                SectionTitle(text: String(localized: "Angepinnt"))
+                ForEach(pinned, id: \.element.id) { index, item in
+                    ClipRow(number: index, item: item, model: model)
+                        .transition(.opacity)
+                }
+                if !recent.isEmpty {
+                    Divider().padding(.vertical, 4)
+                }
+            }
+            ForEach(recent, id: \.element.id) { index, item in
+                ClipRow(number: index, item: item, model: model)
+                    .transition(.opacity.combined(with: .move(edge: .top)))
+            }
+        }
+        .animation(.easeOut(duration: 0.18), value: model.items.map { "\($0.id)\($0.isPinned)" })
     }
 
     private var header: some View {
@@ -141,20 +164,24 @@ private struct ClipRow: View {
                         .foregroundStyle(.secondary)
                         .frame(width: 14)
                     ClipThumbnail(item: item, model: model)
-                    Text(preview)
-                        .lineLimit(2)
-                        .truncationMode(.tail)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(preview)
+                            .lineLimit(2)
+                            .truncationMode(.tail)
+                        TimeLabel(date: item.copiedAt)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .help(ClipTooltip.text(for: item))
             .keyboardShortcut(KeyEquivalent(Character(key)), modifiers: [])
             .accessibilityLabel(String(localized: "Eintrag \(key): \(preview)"))
 
             if item.isSensitive {
-                Image(systemName: "key.fill")
-                    .foregroundStyle(.secondary)
+                Color.clear
+                    .frame(width: 16, height: 16)
                     .help(String(localized: "Passwort: wird nicht gespeichert und nach \(Int(ClipHistory.sensitiveLifetime)) Sekunden gelöscht"))
                     .accessibilityLabel(String(localized: "Passwort"))
             } else {
@@ -162,6 +189,7 @@ private struct ClipRow: View {
                     model.togglePin(item)
                 } label: {
                     Image(systemName: item.isPinned ? "pin.fill" : "pin")
+                        .frame(width: 16, height: 16)
                 }
                 .buttonStyle(.borderless)
                 .help(item.isPinned ? String(localized: "Lösen") : String(localized: "Anpinnen"))
@@ -173,6 +201,7 @@ private struct ClipRow: View {
                 model.delete(item)
             } label: {
                 Image(systemName: "xmark")
+                    .frame(width: 16, height: 16)
             }
             .buttonStyle(.borderless)
             .help(String(localized: "Löschen"))
@@ -183,9 +212,78 @@ private struct ClipRow: View {
         .padding(.horizontal, 6)
         .background(RoundedRectangle(cornerRadius: 6).fill(hovering ? Color.accentColor.opacity(0.15) : .clear))
         .onHover { hovering = $0 }
+        .animation(.easeOut(duration: 0.12), value: hovering)
     }
 
     private var preview: String {
         ClipPreview.text(for: item)
+    }
+}
+
+/// Kleine graue Überschrift über einem Bereich der Liste.
+struct SectionTitle: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(.caption)
+            .fontWeight(.medium)
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 6)
+            .padding(.bottom, 2)
+    }
+}
+
+/// „vor 5 Min.“ bzw. Uhrzeit, aktualisiert sich jede Minute von selbst.
+struct TimeLabel: View {
+    let date: Date
+
+    var body: some View {
+        TimelineView(.everyMinute) { context in
+            Text(ClipTime.text(for: date, now: context.date))
+                .font(.caption2)
+                .foregroundStyle(.tertiary)
+        }
+    }
+}
+
+/// Schalter „Beim Anmelden starten“ (macOS-Anmeldeobjekte).
+private struct LaunchAtLoginToggle: View {
+    @State private var enabled = SMAppService.mainApp.status == .enabled
+    @State private var message: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Toggle(String(localized: "Beim Anmelden starten"), isOn: Binding(
+                get: { enabled },
+                set: { change(to: $0) }
+            ))
+            .toggleStyle(.checkbox)
+            .font(.callout)
+            if let message {
+                Text(message)
+                    .font(.caption)
+                    .foregroundStyle(.orange)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private func change(to newValue: Bool) {
+        do {
+            if newValue {
+                try SMAppService.mainApp.register()
+            } else {
+                try SMAppService.mainApp.unregister()
+            }
+            message = nil
+        } catch {
+            message = String(localized: "Ging nicht. Bitte TenClip in den Ordner „Programme“ legen und es noch einmal versuchen.")
+        }
+        let status = SMAppService.mainApp.status
+        enabled = status == .enabled
+        if status == .requiresApproval {
+            message = String(localized: "Bitte in den Systemeinstellungen unter „Allgemein → Anmeldeobjekte“ erlauben.")
+        }
     }
 }
