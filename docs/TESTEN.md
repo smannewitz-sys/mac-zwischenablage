@@ -142,3 +142,17 @@ Fällt dir ein deutsches Wort in der englischen Ansicht auf (oder umgekehrt), sc
 | 29 | Links unten auf „Tastenkürzel …“ klicken. | Ein Fenster mit den Kürzeln für TenClip, Kopieren/Einfügen und Bildschirmfotos öffnet sich. |
 | 30 | ⌃⇧⌘4 drücken und einen Bereich aufziehen. | Das Bildschirmfoto erscheint direkt als Eintrag in TenClip. |
 | 31 | Dasselbe mit App-Sprache Englisch (siehe oben). | Alles erscheint auf Englisch („Keyboard Shortcuts“, „About TenClip“). |
+
+## Feinschliff für 1.1
+
+| # | Was du tust | Was passieren soll |
+|---|---|---|
+| 32 | Pinne einen Eintrag an und öffne das Menü. | Oben steht klein „Angepinnt“ mit den angepinnten Einträgen, darunter eine Linie, dann der übrige Verlauf. Im Schnellfenster (⌥⌘V) genauso. |
+| 33 | Kopiere einen Text und schau ins Menü. | Unter dem Eintrag steht „gerade eben“, nach ein paar Minuten „vor 3 Min.“. |
+| 34 | Schau dir einen Eintrag an, der älter als 60 Minuten ist. | Statt „vor … Min.“ steht die Uhrzeit, z. B. „14:32“. Von einem früheren Tag zusätzlich Tag und Monat, z. B. „1.12. 14:32“, nie das Jahr. |
+| 35 | Kopiere einen langen Text und fahre mit der Maus über den Eintrag (kurz warten). | Ein Tooltip zeigt den längeren Text. Bei Dateien der ganze Pfad. |
+| 36 | Schau dir Text-, Bild- und Datei-Einträge an. | Links steht immer ein Symbol in gleicher Größe (Textsymbol, Vorschaubild, Dateisymbol, Schlüssel bei Passwörtern). Alles ist bündig. |
+| 37 | Pinne an, löse, lösche einen Eintrag. | Die Liste springt nicht, sondern blendet weich um. |
+| 38 | Haken bei „Beim Anmelden starten“ setzen, Mac neu starten. | TenClip läuft nach der Anmeldung von selbst. In Systemeinstellungen → Allgemein → Anmeldeobjekte steht TenClip. |
+| 39 | Klick in TextEdit oder Notizen mitten in einen Text, dann ⌥⌘V. | Das Schnellfenster erscheint direkt unter dem Textcursor statt an der Maus. Ganz unten am Bildschirm erscheint es über dem Cursor. |
+| 40 | Dasselbe in Safari, Chrome oder der Claude-App. | Klappt es dort nicht, erscheint es wie bisher an der Maus. **Bitte notieren**, in welchen Apps es an der Textstelle erscheint. |
