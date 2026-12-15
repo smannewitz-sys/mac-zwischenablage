@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TenClip Social Preview (1280×640)</title>
+<style>
+@font-face { font-family: "Public Sans"; src: url("/assets/fonts/PublicSans-Regular.woff2") format("woff2"); font-weight: 400; }
+@font-face { font-family: "Public Sans"; src: url("/assets/fonts/PublicSans-Italic.woff2") format("woff2"); font-weight: 400; font-style: italic; }
+@font-face { font-family: "Public Sans"; src: url("/assets/fonts/PublicSans-SemiBold.woff2") format("woff2"); font-weight: 600; }
+@font-face { font-family: "Public Sans"; src: url("/assets/fonts/PublicSans-Bold.woff2") format("woff2"); font-weight: 700; }
+html, body { margin: 0; }
+body { width: 1280px; height: 640px; overflow: hidden; font-family: "Public Sans", system-ui, sans-serif; color: #fff;
+  background:
+    radial-gradient(70% 90% at 10% 0%, #1a4f9c 0%, rgba(26,79,156,0) 60%),
+    radial-gradient(60% 80% at 100% 100%, #0a2a5e 0%, rgba(10,42,94,0) 60%),
+    linear-gradient(160deg, #0b1f3f, #05070d);
+  display: flex; align-items: center; gap: 64px; padding: 0 88px; box-sizing: border-box; }
+.left { flex: 1; }
+.brand { display: flex; align-items: center; gap: 26px; }
+.brand img { width: 132px; height: 132px; filter: drop-shadow(0 20px 40px rgba(0,0,0,.5)); }
+h1 { margin: 0; font-size: 92px; font-weight: 700; letter-spacing: -0.035em; }
+.tag { margin: 34px 0 0; font-size: 40px; line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; }
+.tag em { font-style: italic; font-weight: 400; color: #4ea3ff; }
+.meta { margin-top: 30px; font-size: 24px; color: rgba(255,255,255,.66); }
+.meta span + span::before { content: "·"; margin: 0 12px; }
+.panel { width: 430px; flex: none; border-radius: 18px; padding: 14px; font-size: 21px;
+  background: rgba(40,40,46,.78); border: 1px solid rgba(255,255,255,.14);
+  box-shadow: 0 40px 90px -20px rgba(0,0,0,.8), 0 0 80px -20px rgba(10,132,255,.45); }
+.panel ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+.panel li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 9px; white-space: nowrap; color: #f2f2f4; }
+.panel li.sel { background: rgba(10,132,255,.38); }
+.k { width: 22px; text-align: center; font-family: ui-monospace, Menlo, monospace; color: rgba(255,255,255,.5); }
+.t { overflow: hidden; text-overflow: ellipsis; }
+.thumb { width: 52px; height: 34px; flex: none; border-radius: 4px; background: linear-gradient(135deg, #3a7bd5, #6dd5fa 55%, #f7d08a); }
+.file { width: 26px; height: 30px; flex: none; border-radius: 4px; background: linear-gradient(#f2f2f2, #d6d6d6); position: relative; }
+.file::after { content: "PDF"; position: absolute; left: 0; right: 0; bottom: 3px; font-size: 9px; font-weight: 700; text-align: center; color: #d0342c; }
+.keys { display: flex; gap: 10px; justify-content: center; margin-top: 18px; }
+kbd { font-family: inherit; font-size: 26px; min-width: 50px; height: 50px; display: inline-grid; place-items: center; border-radius: 11px;
+  background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); border-bottom-width: 3px; }
+</style>
+</head>
+<body>
+  <div class="left">
+    <div class="brand"><img src="/assets/tenclip-icon.png" alt=""><h1>TenClip</h1></div>
+    <p class="tag">Your last ten copies.<br><em>One key away.</em></p>
+    <p class="meta"><span>Free</span><span>Open source</span><span>macOS menu bar</span></p>
+  </div>
+  <div>
+    <div class="panel">
+      <ol>
+        <li class="sel"><span class="k">1</span><span class="t">Meeting on Thursday</span></li>
+        <li><span class="k">2</span><span class="thumb"></span><span class="t">Image</span></li>
+        <li><span class="k">3</span><span class="file"></span><span class="t">Invoice.pdf</span></li>
+        <li><span class="k">4</span><span class="t">Kind regards</span></li>
+        <li><span class="k">5</span><span class="t">https://example.com</span></li>
+      </ol>
+    </div>
+    <div class="keys"><kbd>⌥</kbd><kbd>⌘</kbd><kbd>V</kbd></div>
+  </div>
+</body>
+</html>
