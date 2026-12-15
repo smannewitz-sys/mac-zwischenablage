@@ -228,6 +228,7 @@ code { font-family: var(--mono); font-size: .88em; background: rgba(255,255,255,
 .req { margin-top: var(--space-3); border-radius: var(--radius-lg); padding: var(--space-4); background: var(--surface-muted); border: 1px solid rgba(255,255,255,.08); font-size: 15px; line-height: 23px; }
 .req h3 { font-size: 17px; font-weight: 600; }
 .req ul { margin: var(--space-2) 0 0; padding-left: 18px; color: var(--ink-muted); }
+.req p { margin: var(--space-2) 0 0; color: var(--ink-muted); }
 
 
 /* Geschichte: Zitat in Ich-Form */
@@ -474,6 +475,12 @@ footer a:hover { color: var(--ink); }
             <p><code style="display:block;padding:.6em .8em;border-radius:8px;background:rgba(127,127,127,.15);font-size:.9em;overflow-x:auto;white-space:nowrap">xattr -dr com.apple.quarantine /Applications/TenClip.app</code></p>
             <p>The command only removes the download flag from TenClip. After that, TenClip starts normally with a double-click.</p>
             <p>Please don’t switch off macOS protection entirely for this. Detailed guide (German): <a href="https://github.com/smannewitz-sys/mac-zwischenablage/blob/main/docs/TESTEN.md" hreflang="de" style="color:var(--accent)">TESTEN.md</a></p>
+          </div>
+          <div class="req">
+            <h3>With Homebrew</h3>
+            <p>If you use <a href="https://brew.sh/" style="color:var(--accent)">Homebrew</a>, install TenClip with one line in Terminal and get updates with <code>brew upgrade</code>:</p>
+            <p><code style="display:block;padding:.6em .8em;border-radius:8px;background:rgba(127,127,127,.15);font-size:.9em;overflow-x:auto;white-space:nowrap">brew install --cask smannewitz-sys/tap/tenclip</code></p>
+            <p>Then enter the command from “Before the first launch” once.</p>
           </div>
           <div class="req">
             <h3>Requirements</h3>
