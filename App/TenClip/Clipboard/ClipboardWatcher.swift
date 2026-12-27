@@ -4,7 +4,8 @@ import UniformTypeIdentifiers
 
 /// Was aus der Zwischenablage gelesen wurde.
 enum CapturedContent {
-    case text(String, sensitive: Bool)
+    /// `formats`: formatierte Fassungen (RTF, HTML), falls vorhanden.
+    case text(String, formats: [String: Data]?, sensitive: Bool)
     /// Bild, bereits als PNG umgewandelt. `hash` ist die Prüfsumme der PNG-Daten.
     case image(png: Data, hash: String, width: Int, height: Int)
     /// Dateien aus dem Finder (Pfade).
@@ -20,6 +21,8 @@ final class ClipboardWatcher {
     private let onCapture: (CapturedContent) -> Void
     private var lastChangeCount: Int
     private var timer: Timer?
+    private var recentApps = RecentApps()
+    private var activationObserver: NSObjectProtocol?
 
     init(onCapture: @escaping (CapturedContent) -> Void) {
         self.onCapture = onCapture
@@ -28,6 +31,15 @@ final class ClipboardWatcher {
 
     func start() {
         timer?.invalidate()
+        if activationObserver == nil {
+            activationObserver = NSWorkspace.shared.notificationCenter.addObserver(
+                forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
+            ) { [weak self] notification in
+                let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+                let bundleID = app?.bundleIdentifier
+                MainActor.assumeIsolated { self?.recentApps.activated(bundleID) }
+            }
+        }
         let timer = Timer(timeInterval: 0.5, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.check() }
         }
@@ -42,8 +54,15 @@ final class ClipboardWatcher {
     /// Schreibt Text in die Zwischenablage, ohne dass er als „neu kopiert“ erkannt wird.
     /// Vertrauliches wird mit der Markierung `org.nspasteboard.ConcealedType` versehen,
     /// damit auch andere Zwischenablage-Apps es als Passwort erkennen.
-    func write(_ text: String, sensitive: Bool = false) {
+    func write(_ text: String, formats: [String: Data]? = nil, sensitive: Bool = false) {
         pasteboard.clearContents()
+        if let formats, !sensitive {
+            for type in ClipItem.formatTypes {
+                if let data = formats[type] {
+                    pasteboard.setData(data, forType: NSPasteboard.PasteboardType(type))
+                }
+            }
+        }
         pasteboard.setString(text, forType: .string)
         if sensitive {
             pasteboard.setString("", forType: NSPasteboard.PasteboardType("org.nspasteboard.ConcealedType"))
@@ -108,19 +127,19 @@ final class ClipboardWatcher {
     }
 
     private func check() {
+        let sourceApps = recentApps.take(frontmost: NSWorkspace.shared.frontmostApplication?.bundleIdentifier)
         let count = pasteboard.changeCount
         guard count != lastChangeCount else { return }
         lastChangeCount = count
 
         let types = (pasteboard.types ?? []).map(\.rawValue)
-        // Die App im Vordergrund ist (fast immer) die, aus der kopiert wurde.
-        let sourceApp = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
-        let decision = PasteboardFilter.decide(types: types, sourceApp: sourceApp)
+        // Kopiert wurde (fast immer) aus einer App, die seit der letzten Prüfung vorne war.
+        let decision = PasteboardFilter.decide(types: types, sourceApps: sourceApps)
         guard decision != .ignore else { return }
 
         if decision == .sensitive {
             if let text = pasteboard.string(forType: .string) {
-                onCapture(.text(text, sensitive: true))
+                onCapture(.text(text, formats: nil, sensitive: true))
             }
             return
         }
@@ -137,13 +156,22 @@ final class ClipboardWatcher {
         // 2. Text. Hat ein Inhalt Text und Bild (z. B. Tabellen aus Excel), zählt der Text.
         if let text = pasteboard.string(forType: .string),
            !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            onCapture(.text(text, sensitive: false))
+            onCapture(.text(text, formats: readFormats(), sensitive: false))
             return
         }
         // 3. Bilder, z. B. Screenshots in die Zwischenablage
         if let image = readImage() {
             onCapture(image)
         }
+    }
+
+    /// Formatierte Fassungen des kopierten Textes (RTF, HTML), falls die App welche mitliefert.
+    private func readFormats() -> [String: Data]? {
+        var formats: [String: Data] = [:]
+        for type in ClipItem.formatTypes {
+            formats[type] = pasteboard.data(forType: NSPasteboard.PasteboardType(type))
+        }
+        return ClipItem.usableFormats(formats)
     }
 
     private func readImage() -> CapturedContent? {

@@ -32,16 +32,39 @@ public enum PasteboardFilter {
         "com.apple.Passwords"
     ]
 
-    public static func decide(types: [String], sourceApp: String?) -> Decision {
+    /// `sourceApps`: alle Apps, aus denen die Kopie stammen kann (siehe `RecentApps`).
+    public static func decide(types: [String], sourceApps: Set<String>) -> Decision {
         if types.contains(where: { ignoredTypes.contains($0) }) {
             return .ignore
         }
         if types.contains(where: { sensitiveTypes.contains($0) }) {
             return .sensitive
         }
-        if let sourceApp, sensitiveApps.contains(sourceApp) {
+        if !sensitiveApps.isDisjoint(with: sourceApps) {
             return .sensitive
         }
         return .keep
+    }
+}
+
+/// Merkt sich, welche Apps seit der letzten Prüfung der Zwischenablage vorne waren.
+/// Zwischen Kopieren und Prüfung vergeht bis zu gut eine halbe Sekunde. Wer in der Zeit die App wechselt,
+/// soll trotzdem der richtigen App zugeordnet werden, damit Passwörter immer als Passwort erkannt werden.
+public struct RecentApps: Sendable {
+    private var seen: Set<String> = []
+
+    public init() {}
+
+    /// Eine App ist nach vorne gekommen.
+    public mutating func activated(_ app: String?) {
+        if let app { seen.insert(app) }
+    }
+
+    /// Bei jeder Prüfung aufrufen: liefert alle Apps seit der letzten Prüfung und beginnt neu mit der aktuellen.
+    public mutating func take(frontmost: String?) -> Set<String> {
+        activated(frontmost)
+        let result = seen
+        seen = frontmost.map { [$0] } ?? []
+        return result
     }
 }
