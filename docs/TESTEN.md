@@ -1,10 +1,10 @@
-# TenClip installieren und testen (Stand Version 1.0: Texte, Bilder, Dateien, Schnellfenster ⌥⌘V)
+# TenClip installieren und testen (Stand Version 1.2.1)
 
 Du brauchst **kein Xcode** und musst nichts programmieren. Es gibt drei Wege. Weg A ist der normale.
 
 ## Weg A: Veröffentlichte Version laden (empfohlen)
 
-Genau wie in den [Release-Notes zu 1.0](release-notes/v1.0.0.md) beschrieben:
+Genau wie in den [Release-Notes zu 1.2.1](release-notes/v1.2.1.md) beschrieben:
 
 1. Öffne die [Download-Seite bei GitHub](https://github.com/smannewitz-sys/mac-zwischenablage/releases/latest) und klicke unten bei **Assets** auf **TenClip.zip**. In Safari liegt danach direkt die App **TenClip** im Ordner **Downloads** (Safari packt sie automatisch aus). Bei anderen Browsern liegt dort eine ZIP-Datei: einmal doppelklicken, dann erscheint TenClip.
 2. Ziehe **TenClip** aus **Downloads** in den Ordner **Programme**. Fragt macOS, ob die vorhandene TenClip ersetzt werden soll: **Ersetzen**.
@@ -61,7 +61,7 @@ Nach dem Start erscheint oben rechts in der Menüleiste das TenClip-Symbol. Es g
 | 7 | Versuche, 6 Einträge anzupinnen. | Beim 6. erscheint der Hinweis „Höchstens 5 Pins“. |
 | 8 | Kopiere ein Passwort aus der App „Passwörter“ oder deinem Passwortmanager. Öffne TenClip. | Es steht als `••••••••` mit Schlüssel-Symbol oben, ohne Stecknadel. Nach 60 Sekunden ist es aus TenClip verschwunden, und ⌘V fügt nichts mehr ein (sofern du nichts anderes kopiert hast). Nach Beenden und Neustart ist es nicht da. |
 | 9 | Beende TenClip („Beenden“ unten rechts) und starte es neu. | Pins und Verlauf sind noch da. |
-| 10 | Drücke ⌥⌘V in einer App. | Das Schnellfenster erscheint an der Maus (siehe unten). Steht im TenClip-Menü „⌥⌘V ist schon belegt“, bitte melden. |
+| 10 | Drücke ⌥⌘V in einer App. | Das Schnellfenster erscheint an der Textstelle, sonst an der Maus (siehe unten). Steht im TenClip-Menü „⌥⌘V ist schon belegt“, bitte melden. |
 | 11 | Öffne Spotlight (⌘Leertaste) und schaue, ob es dort einen Zwischenablage-Verlauf gibt. | **Bitte notieren**, was du siehst. Hilft uns, nichts doppelt zu bauen. |
 
 ## Schnellfenster mit ⌥⌘V (ab M3)
@@ -93,7 +93,7 @@ Nach dem Start erscheint oben rechts in der Menüleiste das TenClip-Symbol. Es g
 
 | # | Test | Erwartung |
 |---|---|---|
-| 12 | Klicke in Notizen in ein Textfeld. Drücke ⌥⌘V. | Ein kleines Fenster mit deiner Liste erscheint an der Maus. |
+| 12 | Klicke in Notizen in ein Textfeld. Drücke ⌥⌘V. | Ein kleines Fenster mit deiner Liste erscheint an der Textstelle, sonst an der Maus. |
 | 13 | Drücke im Fenster die Taste **3**. | Das Fenster schließt sich, und Eintrag 3 steht an der Cursorstelle. |
 | 14 | ⌥⌘V, dann mit ↓ einen Eintrag wählen und ↩ drücken. | Der gewählte Eintrag wird eingefügt. |
 | 15 | ⌥⌘V, dann **Esc**. | Das Fenster schließt sich, nichts wird eingefügt. |
@@ -157,7 +157,7 @@ Fällt dir ein deutsches Wort in der englischen Ansicht auf (oder umgekehrt), sc
 | 39 | Klick in TextEdit oder Notizen mitten in einen Text, dann ⌥⌘V. | Das Schnellfenster erscheint direkt unter dem Textcursor statt an der Maus. Ganz unten am Bildschirm erscheint es über dem Cursor. |
 | 40 | Dasselbe in Safari, Chrome oder der Claude-App. | Klappt es dort nicht, erscheint es wie bisher an der Maus. **Bitte notieren**, in welchen Apps es an der Textstelle erscheint. |
 
-## Neu in 1.2
+## Neu in 1.2 und 1.2.1
 
 | # | Was du tust | Was passieren soll |
 |---|---|---|
