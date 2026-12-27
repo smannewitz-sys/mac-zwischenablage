@@ -65,13 +65,15 @@ final class QuickPanelController: NSObject, NSWindowDelegate {
     private func makePanel() -> QuickPanel {
         let panel = QuickPanel(
             contentRect: NSRect(x: 0, y: 0, width: 380, height: 200),
-            styleMask: [.nonactivatingPanel, .titled, .fullSizeContentView],
+            styleMask: [.nonactivatingPanel, .borderless],
             backing: .buffered,
             defer: true
         )
-        panel.titleVisibility = .hidden
-        panel.titlebarAppearsTransparent = true
-        [.closeButton, .miniaturizeButton, .zoomButton].forEach { panel.standardWindowButton($0)?.isHidden = true }
+        // Ohne Titelleiste: Eine nur ausgeblendete hält oben einen leeren Streifen frei.
+        // Hintergrund, runde Ecken und Rand zeichnet QuickPanelView selbst.
+        panel.isOpaque = false
+        panel.backgroundColor = .clear
+        panel.hasShadow = true
         panel.level = .popUpMenu
         panel.hidesOnDeactivate = false
         panel.isReleasedWhenClosed = false
@@ -94,6 +96,7 @@ final class QuickPanelController: NSObject, NSWindowDelegate {
         guard let panel, let content = panel.contentView else { return }
         content.layoutSubtreeIfNeeded()
         panel.setContentSize(content.fittingSize)
+        panel.invalidateShadow()
     }
 
     /// Erscheint direkt unter der Textstelle (Cursor im Textfeld), wenn die App sie verrät.
@@ -177,6 +180,8 @@ struct QuickPanelView: View {
     @ObservedObject var state: QuickPanelState
     let onChoose: (ClipItem) -> Void
 
+    private static let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
+
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             if model.items.isEmpty {
@@ -210,6 +215,8 @@ struct QuickPanelView: View {
         }
         .padding(10)
         .frame(width: 380)
+        .background(Self.shape.fill(Color(nsColor: .windowBackgroundColor)))
+        .overlay(Self.shape.strokeBorder(Color(nsColor: .separatorColor), lineWidth: 1))
     }
 
     private func row(index: Int, item: ClipItem) -> some View {

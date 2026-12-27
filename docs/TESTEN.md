@@ -168,3 +168,4 @@ Fällt dir ein deutsches Wort in der englischen Ansicht auf (oder umgekehrt), sc
 | 45 | Kopiere ein Passwort über das Symbol von „Passwörter“ in der Menüleiste (falls eingeschaltet). | **Bitte notieren**, ob es maskiert ist. |
 | 46 | Kopiere ein Passwort, klicke dann in TenClip auf „Verlauf leeren“ und drücke in einem Textfeld ⌘V. | Es wird nichts eingefügt. Dasselbe nach „Alles löschen“ und nach „Beenden“. |
 | 47 | Versuche, einen 6. Eintrag anzupinnen. | Der Hinweis „Höchstens 5 Pins“ verschwindet nach etwa 5 Sekunden von selbst. |
+| 48 | ⌥⌘V in hellem und dunklem Erscheinungsbild öffnen. | Eintrag 1 (oder „Angepinnt“) beginnt direkt oben, ohne leeren Streifen. Runde Ecken und Schatten sehen sauber aus, Klick auf die oberste Zeile, Zahlen, Pfeiltasten und esc funktionieren wie vorher. |
