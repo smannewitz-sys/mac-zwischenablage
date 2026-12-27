@@ -240,6 +240,26 @@ code { font-family: var(--mono); font-size: .88em; background: rgba(255,255,255,
 .story .sig b { color: var(--ink); font-weight: 600; }
 .story .sig a:hover b { color: var(--accent); }
 
+/* Was ist neu: Versionen als Zeitleiste */
+@media (max-width: 860px) { nav.main .opt-md { display: none; } }
+.releases { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hairline); }
+.releases > li { display: grid; grid-template-columns: 1fr; gap: var(--space-2) var(--space-5); padding-block: var(--space-4); border-bottom: 1px solid var(--hairline); }
+@media (min-width: 720px) { .releases > li { grid-template-columns: 180px minmax(0, 1fr); } }
+.rel-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+@media (min-width: 720px) { .rel-head { flex-direction: column; gap: 4px; } }
+.rel-head h3 { font-size: 24px; line-height: 30px; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: center; gap: 10px; }
+.rel-head time { font-size: 14px; color: var(--ink-muted); }
+.badge { font-size: 12px; line-height: 20px; font-weight: 600; padding: 0 9px; border-radius: var(--radius-pill); color: var(--accent); background: rgba(10,132,255,.16); letter-spacing: 0; }
+.releases ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.releases ul li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: baseline; font-size: 16px; line-height: 24px; color: var(--ink-muted); }
+.releases ul li b { color: var(--ink); font-weight: 600; }
+.tag { font-size: 12px; line-height: 20px; font-weight: 600; padding: 0 8px; border-radius: 6px; min-width: 5.8em; text-align: center; }
+.tag.new { color: var(--accent); background: rgba(10,132,255,.14); }
+.tag.fix { color: #30d158; background: rgba(48,209,88,.13); }
+.rel-more { margin-top: var(--space-4); font-size: 15px; }
+.rel-more a { color: var(--accent); }
+.rel-more a:hover { text-decoration: underline; }
+
 /* Abschluss */
 .closing { margin-top: var(--space-7); text-align: center; padding: var(--space-6) var(--space-4); border-radius: var(--radius-xl); border: 1px solid rgba(255,255,255,.09);
   background: radial-gradient(60% 120% at 50% 0%, rgba(10,132,255,.25), rgba(10,132,255,0) 70%), var(--surface-muted); }
@@ -286,6 +306,7 @@ footer a:hover { color: var(--ink); }
     <nav class="main" aria-label="Hauptnavigation">
       <a href="#funktionen" class="opt">Funktionen</a>
       <a href="#datenschutz" class="opt">Datenschutz</a>
+      <a href="#neu" class="opt opt-md">Was ist neu</a>
       <a href="#installation" class="opt-xs">Installation</a>
       <a href="en/" lang="en" hreflang="en" class="lang">EN<span class="sr-only"> – English version</span></a>
       <a data-goatcounter-click="download-tenclip-de-menue" data-goatcounter-title="Download TenClip (DE, Menüleiste)" class="pill" href="https://github.com/smannewitz-sys/mac-zwischenablage/releases/latest/download/TenClip.zip">Laden</a>
@@ -305,7 +326,7 @@ footer a:hover { color: var(--ink); }
         <a data-goatcounter-click="download-tenclip-de-oben" data-goatcounter-title="Download TenClip (DE, oben)" class="btn btn-primary" href="https://github.com/smannewitz-sys/mac-zwischenablage/releases/latest/download/TenClip.zip"><svg aria-hidden="true"><use href="#i-down"/></svg>Für macOS laden</a>
         <a class="btn btn-ghost" href="https://github.com/smannewitz-sys/mac-zwischenablage"><svg aria-hidden="true"><use href="#i-code"/></svg>Quellcode auf GitHub</a>
       </div>
-      <p class="meta"><span>Version 1.2</span><span>Kostenlos</span><span>Open Source (MIT)</span><span>macOS 26 oder neuer</span></p>
+      <p class="meta"><span>Version 1.2.1</span><span>Kostenlos</span><span>Open Source (MIT)</span><span>macOS 26 oder neuer</span></p>
 
       <div class="stage" role="img" aria-label="Darstellung: Ein Textdokument auf dem Mac, darüber das TenClip-Schnellfenster mit nummerierten Einträgen von 1 bis 5.">
         <div class="menubar" aria-hidden="true">
@@ -489,6 +510,33 @@ footer a:hover { color: var(--ink); }
           </div>
         </div>
       </div>
+    </section>
+
+    <section class="block reveal" id="neu" aria-labelledby="neu-h">
+      <div class="sec-head">
+        <span class="label">Was ist neu</span>
+        <h2 id="neu-h">Neues <em>in TenClip.</em></h2>
+        <p>Die letzten Versionen in Kürze.</p>
+      </div>
+      <ol class="releases">
+          <li>
+            <div class="rel-head"><h3>1.2.1 <span class="badge">Aktuell</span></h3><time datetime="2026-12-27">27.12.2026</time></div>
+            <ul><li><span class="tag fix">Behoben</span><span>Im Schnellfenster ist der leere Streifen über dem ersten Eintrag weg.</span></li></ul>
+          </li>
+          <li>
+            <div class="rel-head"><h3>1.2</h3><time datetime="2026-12-27">27.12.2026</time></div>
+            <ul><li><span class="tag new">Neu</span><span><b>Mit Formatierung einfügen:</b> Fettschrift, Links und Tabellen bleiben erhalten, auch bei Pins und nach einem Neustart.</span></li><li><span class="tag new">Neu</span><span><b>Nur Text einfügen:</b> im Schnellfenster mit ↑↓ auswählen und ⇧↩ drücken.</span></li><li><span class="tag fix">Behoben</span><span>Passwörter aus Apples App „Passwörter“ werden auch erkannt, wenn du direkt nach dem Kopieren die App wechselst.</span></li><li><span class="tag fix">Behoben</span><span>„Verlauf leeren“, „Alles löschen“ und „Beenden“ entfernen ein kopiertes Passwort auch aus der Zwischenablage.</span></li><li><span class="tag fix">Behoben</span><span>Ist die Verlaufsdatei beschädigt, bleiben die Pins erhalten.</span></li></ul>
+          </li>
+          <li>
+            <div class="rel-head"><h3>1.1</h3><time datetime="2026-12-15">15.12.2026</time></div>
+            <ul><li><span class="tag new">Neu</span><span><b>Deutsch und Englisch:</b> TenClip folgt der Sprache deines Macs.</span></li><li><span class="tag new">Neu</span><span><b>Bereich „Angepinnt“</b> oben in der Liste und die <b>Zeit an jedem Eintrag</b>, z. B. „vor 5 Min.“</span></li><li><span class="tag new">Neu</span><span><b>Schnellfenster an der Textstelle:</b> ⌥⌘V öffnet das Fenster direkt unter dem Textcursor, wo die App das erlaubt.</span></li><li><span class="tag new">Neu</span><span><b>Beim Anmelden starten</b> und eine <b>Tastenkürzel-Übersicht</b> im Menü.</span></li></ul>
+          </li>
+          <li>
+            <div class="rel-head"><h3>1.0</h3><time datetime="2026-12-13">13.12.2026</time></div>
+            <ul><li><span class="tag new">Neu</span><span>Die erste öffentliche Version: ⌥⌘V und eine Zahl fügen einen deiner letzten 10 Einträge ein. Texte, Bilder und Dateien, bis zu 5 Pins, Passwortschutz, alles lokal.</span></li></ul>
+          </li>
+      </ol>
+      <p class="rel-more"><a href="https://github.com/smannewitz-sys/mac-zwischenablage/releases">Alle Versionshinweise und Downloads auf GitHub →</a></p>
     </section>
 
     <section class="block reveal" id="geschichte" aria-labelledby="geschichte-h">
