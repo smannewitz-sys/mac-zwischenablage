@@ -51,4 +51,31 @@ final class HistoryStorageTests: XCTestCase {
         XCTAssertEqual(loaded.recent.count, 2)
         XCTAssertTrue(loaded.recent.allSatisfy { !$0.isPinned })
     }
+
+    func testPinsComeBackWhenFileIsBroken() throws {
+        let storage = HistoryStorage(fileURL: directory.appendingPathComponent("history.json"))
+        var history = ClipHistory()
+        history.add("wichtig")
+        history.togglePin(id: history.all[0].id)
+        history.add("normal")
+        try storage.save(history)
+        try Data("kaputt".utf8).write(to: storage.fileURL)
+        let loaded = storage.load()
+        XCTAssertEqual(loaded.pinned, history.pinned)
+        XCTAssertTrue(loaded.recent.isEmpty)
+    }
+
+    func testBackupHoldsOnlyCurrentPins() throws {
+        let storage = HistoryStorage(fileURL: directory.appendingPathComponent("history.json"))
+        var history = ClipHistory()
+        history.add("wichtig")
+        history.togglePin(id: history.all[0].id)
+        history.add("normal")
+        try storage.save(history)
+        XCTAssertFalse(try String(contentsOf: storage.pinsBackupURL, encoding: .utf8).contains("normal"))
+        // Pin gelöscht: auch die Sicherung ist sofort weg.
+        history.clearAll()
+        try storage.save(history)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: storage.pinsBackupURL.path))
+    }
 }

@@ -156,3 +156,15 @@ Fällt dir ein deutsches Wort in der englischen Ansicht auf (oder umgekehrt), sc
 | 38 | Haken bei „Beim Anmelden starten“ setzen, Mac neu starten. | TenClip läuft nach der Anmeldung von selbst. In Systemeinstellungen → Allgemein → Anmeldeobjekte steht TenClip. |
 | 39 | Klick in TextEdit oder Notizen mitten in einen Text, dann ⌥⌘V. | Das Schnellfenster erscheint direkt unter dem Textcursor statt an der Maus. Ganz unten am Bildschirm erscheint es über dem Cursor. |
 | 40 | Dasselbe in Safari, Chrome oder der Claude-App. | Klappt es dort nicht, erscheint es wie bisher an der Maus. **Bitte notieren**, in welchen Apps es an der Textstelle erscheint. |
+
+## Neu in 1.2
+
+| # | Was du tust | Was passieren soll |
+|---|---|---|
+| 41 | Kopiere in Safari oder Pages einen Text mit Fettschrift und einem Link. Kopiere danach etwas anderes. In Notizen oder TextEdit: ⌥⌘V, Zahl des ersten Textes. | Fettschrift und Link sind noch da. |
+| 42 | Dasselbe, aber den Eintrag mit ↓ wählen und **⇧↩** drücken. | Nur der reine Text wird eingefügt. |
+| 43 | Kopiere ein paar Zellen aus Numbers oder Excel, danach etwas anderes. Füge die Zellen mit ⌥⌘V in Pages oder Mail ein. | Es kommt wieder eine Tabelle an. |
+| 44 | Kopiere ein Passwort in Apples App „Passwörter“ und wechsle **sofort** mit ⌘Tab in eine andere App. Mehrmals versuchen. | Der Eintrag ist jedes Mal maskiert (`••••••••`). |
+| 45 | Kopiere ein Passwort über das Symbol von „Passwörter“ in der Menüleiste (falls eingeschaltet). | **Bitte notieren**, ob es maskiert ist. |
+| 46 | Kopiere ein Passwort, klicke dann in TenClip auf „Verlauf leeren“ und drücke in einem Textfeld ⌘V. | Es wird nichts eingefügt. Dasselbe nach „Alles löschen“ und nach „Beenden“. |
+| 47 | Versuche, einen 6. Eintrag anzupinnen. | Der Hinweis „Höchstens 5 Pins“ verschwindet nach etwa 5 Sekunden von selbst. |

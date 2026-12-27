@@ -30,6 +30,7 @@
 TenClip merkt sich die letzten **10** Dinge, die du kopiert hast: Texte, Bilder (z. B. Screenshots) und Dateien. Mehr nicht, und genau das ist der Plan: kein Suchfeld, keine Sammlungen, keine Einstellungsflut.
 
 - **Schnell:** <kbd>⌥</kbd><kbd>⌘</kbd><kbd>V</kbd> öffnet das Schnellfenster am Cursor, <kbd>1</kbd> bis <kbd>0</kbd> fügt direkt ein.
+- **Mit Formatierung:** Fettschrift, Links und Tabellen bleiben erhalten. <kbd>⇧</kbd><kbd>↩</kbd> fügt nur den reinen Text ein.
 - **Pins:** Wichtige Einträge anpinnen (höchstens 5), sie bleiben, bis du sie löst.
 - **Privat:** Alles bleibt lokal auf deinem Mac, keine Cloud, kein Tracking.
 - **Passwortschutz:** Passwörter (z. B. aus Apples App „Passwörter“) erscheinen nur maskiert, werden nie gespeichert und nach 60 Sekunden aus TenClip entfernt, ebenso aus der Zwischenablage, falls dort noch unverändert. Details: [Datenschutz](docs/DATENSCHUTZ.md)

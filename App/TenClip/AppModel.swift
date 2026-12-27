@@ -6,7 +6,7 @@ import TenClipCore
 @MainActor
 final class AppModel: ObservableObject {
     @Published private(set) var history: ClipHistory
-    @Published var hint: String?
+    @Published private(set) var hint: String?
     @Published private(set) var hotkeyAvailable = true
 
     private let storage: HistoryStorage
@@ -14,6 +14,7 @@ final class AppModel: ObservableObject {
     private var expiryTimer: Timer?
     private var hotkey: GlobalHotkey?
     private var quickPanel: QuickPanelController?
+    private var hintTask: Task<Void, Never>?
     private var askedForPastePermission = false
     /// Für jedes Passwort: Stand der Zwischenablage, als es dort hineinkam.
     /// Nur wenn sich seitdem nichts geändert hat, wird die Zwischenablage nach 60 Sekunden geleert.
@@ -40,6 +41,13 @@ final class AppModel: ObservableObject {
             MainActor.assumeIsolated { quickPanel.toggle() }
         }
         hotkeyAvailable = hotkey != nil
+
+        // Beim Beenden läuft die 60-Sekunden-Frist nicht weiter, darum ein Passwort sofort entfernen.
+        NotificationCenter.default.addObserver(
+            forName: NSApplication.willTerminateNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.clearPasswordFromPasteboard() }
+        }
     }
 
     var items: [ClipItem] { history.all }
@@ -51,15 +59,15 @@ final class AppModel: ObservableObject {
 
     func didCapture(_ content: CapturedContent) {
         switch content {
-        case let .text(text, sensitive):
-            didCopy(text, sensitive: sensitive)
+        case let .text(text, formats, sensitive):
+            didCopy(text, formats: formats, sensitive: sensitive)
         case let .image(png, hash, width, height):
             do {
                 let image = try storage.storeImage(pngData: png, hash: hash, width: width, height: height)
                 history.add(.image(image))
                 persist()
             } catch {
-                hint = String(localized: "Konnte das Bild nicht speichern.")
+                showHint(String(localized: "Konnte das Bild nicht speichern."))
             }
         case let .files(paths):
             history.add(.files(paths))
@@ -72,8 +80,8 @@ final class AppModel: ObservableObject {
         item.image.map { storage.imageURL(for: $0) }
     }
 
-    func didCopy(_ text: String, sensitive: Bool) {
-        guard history.add(text, sensitive: sensitive) != .ignoredEmpty else { return }
+    func didCopy(_ text: String, formats: [String: Data]?, sensitive: Bool) {
+        guard history.add(ClipItem(text: text, isSensitive: sensitive, formats: formats)) != .ignoredEmpty else { return }
         if sensitive, let item = history.recent.first, item.isSensitive, let count = watcher?.changeCount {
             sensitiveChangeCounts[item.id] = count
         }
@@ -81,10 +89,11 @@ final class AppModel: ObservableObject {
     }
 
     /// Legt einen Eintrag in die Zwischenablage. Danach mit ⌘V einfügen.
-    func copyToPasteboard(_ item: ClipItem) {
+    /// `plain`: Text ohne Formatierung.
+    func copyToPasteboard(_ item: ClipItem, plain: Bool = false) {
         switch item.kind {
         case .text:
-            watcher?.write(item.text, sensitive: item.isSensitive)
+            watcher?.write(item.text, formats: plain ? nil : item.formats, sensitive: item.isSensitive)
         case .image:
             if let url = imageURL(for: item) { watcher?.writeImage(at: url) }
         case .files:
@@ -106,8 +115,8 @@ final class AppModel: ObservableObject {
 
     /// Legt den Eintrag in die Zwischenablage und fügt ihn direkt in die aktive App ein,
     /// sofern TenClip die Bedienungshilfen-Freigabe hat. Sonst bleibt er in der Zwischenablage (⌘V selbst drücken).
-    func paste(_ item: ClipItem) {
-        copyToPasteboard(item)
+    func paste(_ item: ClipItem, plain: Bool = false) {
+        copyToPasteboard(item, plain: plain)
         if Paster.canPasteDirectly {
             // Kurz warten, bis das Fenster zu ist und die andere App wieder Tastatureingaben bekommt.
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
@@ -134,9 +143,9 @@ final class AppModel: ObservableObject {
     func togglePin(_ item: ClipItem) {
         switch history.togglePin(id: item.id) {
         case .limitReached:
-            hint = String(localized: "Höchstens \(ClipHistory.maxPins) Pins. Löse erst einen anderen.")
+            showHint(String(localized: "Höchstens \(ClipHistory.maxPins) Pins. Löse erst einen anderen."))
         case .notAllowedForSensitive:
-            hint = String(localized: "Passwörter können nicht angepinnt werden.")
+            showHint(String(localized: "Passwörter können nicht angepinnt werden."))
         default:
             hint = nil
         }
@@ -152,20 +161,41 @@ final class AppModel: ObservableObject {
     }
 
     func clearRecent() {
+        clearPasswordFromPasteboard()
         history.clearRecent()
         persist()
     }
 
     func clearAll() {
+        clearPasswordFromPasteboard()
         history.clearAll()
         persist()
+    }
+
+    /// Leert die Zwischenablage, falls dort noch ein Passwort aus der Liste liegt.
+    private func clearPasswordFromPasteboard() {
+        if let count = watcher?.changeCount, sensitiveChangeCounts.values.contains(count) {
+            watcher?.clear()
+        }
+        sensitiveChangeCounts.removeAll()
+    }
+
+    /// Zeigt einen Hinweis, der nach ein paar Sekunden von selbst verschwindet.
+    private func showHint(_ text: String) {
+        hint = text
+        hintTask?.cancel()
+        hintTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(5))
+            guard !Task.isCancelled else { return }
+            self?.hint = nil
+        }
     }
 
     private func persist() {
         do {
             try storage.save(history)
         } catch {
-            hint = String(localized: "Konnte den Verlauf nicht speichern.")
+            showHint(String(localized: "Konnte den Verlauf nicht speichern."))
         }
     }
 }

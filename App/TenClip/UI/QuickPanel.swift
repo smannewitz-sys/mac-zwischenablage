@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import SwiftUI
 import TenClipCore
 
@@ -21,6 +22,7 @@ final class QuickPanelController: NSObject, NSWindowDelegate {
     private let state = QuickPanelState()
     private var panel: QuickPanel?
     private var keyMonitor: Any?
+    private var hintObserver: AnyCancellable?
 
     init(model: AppModel) {
         self.model = model
@@ -78,6 +80,13 @@ final class QuickPanelController: NSObject, NSWindowDelegate {
         panel.contentView = NSHostingView(rootView: QuickPanelView(model: model, state: state) { [weak self] item in
             self?.choose(item)
         })
+        // Hinweise kommen und gehen von selbst: Fenstergröße nachziehen.
+        hintObserver = model.$hint.removeDuplicates().dropFirst().receive(on: DispatchQueue.main).sink { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self, self.isVisible else { return }
+                self.resize()
+            }
+        }
         return panel
     }
 
@@ -111,9 +120,9 @@ final class QuickPanelController: NSObject, NSWindowDelegate {
         panel.setFrameOrigin(origin)
     }
 
-    private func choose(_ item: ClipItem) {
+    private func choose(_ item: ClipItem, plain: Bool = false) {
         close()
-        model.paste(item)
+        model.paste(item, plain: plain)
     }
 
     /// Gibt `true` zurück, wenn die Taste verarbeitet wurde.
@@ -125,8 +134,10 @@ final class QuickPanelController: NSObject, NSWindowDelegate {
         case 53: // Esc
             close()
             return true
-        case 36, 76: // Return, Enter
-            if items.indices.contains(state.selection) { choose(items[state.selection]) }
+        case 36, 76: // Return, Enter; mit ⇧ ohne Formatierung
+            if items.indices.contains(state.selection) {
+                choose(items[state.selection], plain: flags.contains(.shift))
+            }
             return true
         case 125: // ↓
             if !items.isEmpty { state.selection = min(state.selection + 1, items.count - 1) }

@@ -17,11 +17,22 @@ public struct HistoryStorage: Sendable {
             .appendingPathComponent("history.json"))
     }
 
-    /// Lädt den gespeicherten Verlauf. Fehlt die Datei oder ist sie unlesbar, gibt es einen leeren Verlauf.
+    /// Sicherung der Pins, falls die Verlaufsdatei beschädigt ist. Enthält nur, was gerade angepinnt ist.
+    public var pinsBackupURL: URL {
+        fileURL.deletingLastPathComponent().appendingPathComponent("pins-backup.json")
+    }
+
+    /// Lädt den gespeicherten Verlauf. Fehlt die Datei, gibt es einen leeren Verlauf.
+    /// Ist sie beschädigt, kommen wenigstens die Pins aus der Sicherung zurück.
     public func load() -> ClipHistory {
-        guard let data = try? Data(contentsOf: fileURL),
+        guard FileManager.default.fileExists(atPath: fileURL.path) else { return ClipHistory() }
+        return read(fileURL) ?? read(pinsBackupURL) ?? ClipHistory()
+    }
+
+    private func read(_ url: URL) -> ClipHistory? {
+        guard let data = try? Data(contentsOf: url),
               var history = try? Self.decoder.decode(ClipHistory.self, from: data) else {
-            return ClipHistory()
+            return nil
         }
         history.normalize()
         return history
@@ -31,13 +42,27 @@ public struct HistoryStorage: Sendable {
         let directory = fileURL.deletingLastPathComponent()
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         // Passwörter landen nie auf der Festplatte.
-        let data = try Self.encoder.encode(history.withoutSensitive())
-        // .atomic: erst in eine Hilfsdatei schreiben, dann austauschen. So geht bei einem Absturz nichts kaputt.
-        try data.write(to: fileURL, options: [.atomic])
-        // Nur der eigene Benutzer darf die Datei lesen.
-        try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: fileURL.path)
+        try write(history.withoutSensitive(), to: fileURL)
+        try updatePinsBackup(history.pinsOnly())
         // Gelöschtes sofort von der Platte entfernen (KONZEPT.md, Abschnitt 3).
         removeUnusedImages(keeping: history.withoutSensitive())
+    }
+
+    private func write(_ history: ClipHistory, to url: URL) throws {
+        let data = try Self.encoder.encode(history)
+        // .atomic: erst in eine Hilfsdatei schreiben, dann austauschen. So geht bei einem Absturz nichts kaputt.
+        try data.write(to: url, options: [.atomic])
+        // Nur der eigene Benutzer darf die Datei lesen.
+        try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
+    }
+
+    /// Hält die Sicherung auf dem Stand der Pins. Gelöste oder gelöschte Pins verschwinden auch dort sofort.
+    private func updatePinsBackup(_ pins: ClipHistory) throws {
+        if !pins.pinned.isEmpty {
+            try write(pins, to: pinsBackupURL)
+        } else if FileManager.default.fileExists(atPath: pinsBackupURL.path) {
+            try FileManager.default.removeItem(at: pinsBackupURL)
+        }
     }
 
     /// Ordner für Bilder.

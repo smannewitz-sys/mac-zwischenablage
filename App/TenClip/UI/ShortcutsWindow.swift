@@ -46,6 +46,7 @@ struct ShortcutsView: View {
             Shortcut(keys: "⌥⌘V", action: String(localized: "Schnellfenster öffnen")),
             Shortcut(keys: "1 … 9, 0", action: String(localized: "Eintrag 1 bis 10 einfügen")),
             Shortcut(keys: "↑ ↓  ↩", action: String(localized: "Eintrag auswählen und einfügen")),
+            Shortcut(keys: "⇧↩", action: String(localized: "Ohne Formatierung einfügen")),
             Shortcut(keys: "⌘P", action: String(localized: "Eintrag anpinnen oder lösen")),
             Shortcut(keys: "⌫", action: String(localized: "Eintrag löschen")),
             Shortcut(keys: "esc", action: String(localized: "Schnellfenster schließen")),

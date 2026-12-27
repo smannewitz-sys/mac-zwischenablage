@@ -35,13 +35,31 @@ public struct ClipItem: Codable, Equatable, Identifiable, Sendable {
     public var image: ClipImage?
     /// Gesetzt, wenn der Eintrag Dateien aus dem Finder sind. Gespeichert wird nur der Pfad, keine Kopie.
     public var filePaths: [String]?
+    /// Formatierte Fassungen eines Textes (RTF, HTML), Schlüssel = Typ in der Zwischenablage.
+    /// `nil` bei reinem Text, Bildern, Dateien und Passwörtern.
+    public var formats: [String: Data]?
 
-    public init(id: UUID = UUID(), text: String, isPinned: Bool = false, copiedAt: Date = Date(), isSensitive: Bool = false) {
+    /// Diese Formatierungen merkt sich TenClip, in der Reihenfolge, in der sie wieder eingefügt werden.
+    public static let formatTypes = ["public.rtf", "public.html"]
+    /// Größere Formatierungen (z. B. mit eingebetteten Bildern) werden weggelassen, der Text bleibt.
+    public static let maxFormatBytes = 2_000_000
+
+    /// Behält nur bekannte, nicht leere und nicht zu große Formatierungen.
+    public static func usableFormats(_ formats: [String: Data]) -> [String: Data]? {
+        let usable = formats.filter { type, data in
+            formatTypes.contains(type) && !data.isEmpty && data.count <= maxFormatBytes
+        }
+        return usable.isEmpty ? nil : usable
+    }
+
+    public init(id: UUID = UUID(), text: String, isPinned: Bool = false, copiedAt: Date = Date(), isSensitive: Bool = false,
+                formats: [String: Data]? = nil) {
         self.id = id
         self.text = text
         self.isPinned = isPinned
         self.copiedAt = copiedAt
         self.isSensitive = isSensitive
+        self.formats = isSensitive ? nil : formats
     }
 
     public static func image(_ image: ClipImage, copiedAt: Date = Date()) -> ClipItem {
@@ -79,7 +97,7 @@ public struct ClipItem: Codable, Equatable, Identifiable, Sendable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case id, text, isPinned, copiedAt, isSensitive, image, filePaths
+        case id, text, isPinned, copiedAt, isSensitive, image, filePaths, formats
     }
 
     public init(from decoder: Decoder) throws {
@@ -91,6 +109,7 @@ public struct ClipItem: Codable, Equatable, Identifiable, Sendable {
         isSensitive = try c.decodeIfPresent(Bool.self, forKey: .isSensitive) ?? false
         image = try c.decodeIfPresent(ClipImage.self, forKey: .image)
         filePaths = try c.decodeIfPresent([String].self, forKey: .filePaths)
+        formats = try c.decodeIfPresent([String: Data].self, forKey: .formats)
     }
 }
 
@@ -160,6 +179,8 @@ public struct ClipHistory: Codable, Equatable, Sendable {
         if let index = recent.firstIndex(where: { $0.dedupKey == key }) {
             var item = recent.remove(at: index)
             item.copiedAt = newItem.copiedAt
+            // Gleicher Text, neu kopiert: Es gilt die Formatierung der letzten Kopie.
+            item.formats = newItem.formats
             recent.insert(item, at: 0)
             return .movedToTop
         }
@@ -225,6 +246,13 @@ public struct ClipHistory: Codable, Equatable, Sendable {
         let ids = Set(expired.map(\.id))
         recent.removeAll { ids.contains($0.id) }
         return expired
+    }
+
+    /// Nur die Pins, für die Sicherungsdatei.
+    public func pinsOnly() -> ClipHistory {
+        var copy = withoutSensitive()
+        copy.recent.removeAll()
+        return copy
     }
 
     /// Der Verlauf ohne vertrauliche Einträge. Nur dieser Teil wird gespeichert.
